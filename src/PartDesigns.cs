@@ -2687,17 +2687,15 @@ namespace DjiNeo2OrbeaMounts
                 double dPlate = Math.Max(dPlate2D, Math.Max(0.0 - z, z - plateTopZ));
 
                 // 2) 2x TRUE TRIANGULAR-RISER J-Hooks matched directly to the ruler-measured Leatt cutout!
-                //    - Measured cutout vertices (1/16" ruler @ 3.92 px/mm):
-                //        A (bottom-inner tip): (22.1, 42.2), B (bottom-outer): (33.1, 44.8), C (top-outer): (33.8, 54.5)
-                //    - Generous 1.8mm rounded corners + smooth 2.0mm 45-deg top-back bevel removes the sharp rear edge
-                //      while keeping the full z=5.0..8.5mm triangular cutout engagement 100% intact!
+                //    - Generous 1.8mm rounded corners + smooth top-back bevel removes sharp rear edge,
+                //      height bumped slightly to z=12.6mm to give a solid 2.0mm 72D bridge over the built-in zip-tie slot!
                 double dHookStem2D = Math.Max(Triangle2D(ax, y, 23.6, 43.8, 30.8, 45.6, 31.2, 51.4) - 1.8, dPlate2D);
-                double dHookStemRaw = Math.Max(dHookStem2D, Math.Max(4.6 - z, z - 11.8));
-                double dHookStemTopBevel = (dHookStem2D + (z - 9.0)) * 0.70710678; // smooth 2.8mm 45-deg bevel knocking off sharp rear tip!
+                double dHookStemRaw = Math.Max(dHookStem2D, Math.Max(4.6 - z, z - 12.6));
+                double dHookStemTopBevel = (dHookStem2D + (z - 10.4)) * 0.70710678; // smooth 2.2mm 45-deg bevel knocking off sharp rear tip!
                 double dHookStem = Math.Max(dHookStemRaw, dHookStemTopBevel);
 
-                // Flat parallel grabbing tongue (z = 8.50..11.80mm -> exact 3.50mm parallel throat) extending 5.5mm
-                // diagonally downward-and-inward (28 deg) from the triangular riser onto the ~6.5mm gray plastic ledge next to the foam:
+                // Wider & deeper flat parallel grabbing paddle (13.0mm wide x 7.0mm catch, z = 8.25..11.80mm ->
+                // tightened 3.25mm active-pinch throat on the 3.5mm Leatt shell, ~2x clamping surface area!):
                 const double cosA = 0.88294759; // cos(28 deg)
                 const double sinA = 0.46947156; // sin(28 deg)
                 double hdx = ax - 27.5;
@@ -2705,14 +2703,21 @@ namespace DjiNeo2OrbeaMounts
                 double hu = hdx * cosA - hdy * sinA;
                 double hv = hdx * sinA + hdy * cosA;
 
-                double dHookTongue2D = SdfMesher.Box2D(hu, hv + 4.0, 4.5, 4.2, 1.8);
-                double dHookTongueRaw = Math.Max(dHookTongue2D, Math.Max(8.50 - z, z - 11.80));
-                double dHookTongueBevel = (dHookTongue2D + (z - 10.9)) * 0.70710678; // smooth 0.9mm top bevel on tongue
+                double dHookTongue2D = SdfMesher.Box2D(hu, hv + 4.8, 6.5, 4.8, 2.2);
+                double dHookTongueRaw = Math.Max(dHookTongue2D, Math.Max(8.25 - z, z - 11.80));
+                double dHookTongueBevel = (dHookTongue2D + (z - 10.9)) * 0.70710678; // smooth 0.9mm top bevel on paddle
                 double dHookTongue = Math.Max(dHookTongueRaw, dHookTongueBevel);
 
                 // Smoothly blend the beefy triangular riser into the 5.0mm Y-truss (clean 1.2mm root fillet, zero stray fin!)
                 double dPlateWithRiser = SdfMesher.SmoothMin(dPlate, dHookStem, 1.2);
                 double dPlateAndHooks = SdfMesher.SmoothMin(dPlateWithRiser, dHookTongue, 0.5);
+
+                // Built-in 4.4 x 2.2mm side-to-side zip-tie retention tunnel through the upper-back of each J-hook riser
+                // (hv in [0.0..+4.4], z in [8.4..10.6] -> loops a mini zip-tie directly around the upper Leatt cutout bar!)
+                double dZipSlot = Math.Max(
+                    SdfMesher.Box2D(hv - 2.2, z - 9.5, 2.2, 1.1, 0.55),
+                    Math.Abs(hu) - 10.0);
+                dPlateAndHooks = Math.Max(dPlateAndHooks, -dZipSlot);
 
                 // 3) 4x Lower 72D-Sized Barbed Triangular Plugs (Row 1 @ +-7.1, -24.4 unchanged; Row 2 moved -2mm further down to +-14.5, -40.2)
                 double dT1 = barbedTriPlug72DSdf(ax, y, z, 7.1, -24.4);
