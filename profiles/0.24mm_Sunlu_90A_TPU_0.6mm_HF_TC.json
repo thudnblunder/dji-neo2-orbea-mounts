@@ -1,7 +1,7 @@
 {
     "type": "process",
     "from": "User",
-    "inherits": "0.24mm Standard @BBL P2S 0.6 nozzle",
+    "inherits": "0.30mm Standard @BBL P2S 0.6 nozzle",
     "name": "0.24mm Sunlu 90A TPU - 0.6mm HF TC",
     "print_settings_id": "0.24mm Sunlu 90A TPU - 0.6mm HF TC",
     "version": "2.9.0.74",
