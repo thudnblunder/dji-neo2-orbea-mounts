@@ -2740,6 +2740,97 @@ namespace DjiNeo2OrbeaMounts
         }
 
         // =========================================================================
+        // 06e: LEATT 5.5 PRO CHEST PROTECTOR UNIVERSAL 90A TPU BASEPLATE (0.6mm HF TC NOZZLE!)
+        //   - Dedicated 90A TPU variant of 06d V9 (gentle on Leatt plastic edges, zero denting):
+        //     * Barbs +0.5mm thicker than 06d on BOTH shaft (5.85mm W / 5.19mm alt) and barb hat (7.19mm W / 6.35mm alt)
+        //       for firm 90A squish retention (5.5mm straight shaft, 13.2mm total).
+        //     * Lower pair of barbs (Row 2) moved 1.0mm further down to (+-14.5, -41.2mm); Row 1 untouched (+-7.1, -24.4).
+        //     * Same 13x7mm pinch paddles (3.25mm throat), ruler-calibrated triangular J-hook risers,
+        //       4.4 x 2.4mm zip-tie slots (sized cleanly for 0.24mm layers on 0.6mm nozzle), and Ø9.8mm washer pockets!
+        // =========================================================================
+        public static MeshData BuildLeatt55UniversalChestBaseplate90A06Nozzle(double step = 0.27)
+        {
+            Func<double, double, double, double, double, double> barbedTriPlug90ASdf = (x, y, z, cx, cy) =>
+            {
+                // +0.5mm thicker than 06d for 90A TPU squish: shaft r0=1.43 (5.85mm W / 5.19mm alt), barb scale 1.27 (7.19mm W / 6.35mm alt)
+                double scale = 1.0;
+                if (z >= 9.0 && z <= 10.2)
+                    scale = 1.0 + 0.27 * ((z - 9.0) / 1.2);
+                else if (z > 10.2)
+                    scale = Math.Max(0.28, 1.27 - 0.99 * ((z - 10.2) / 3.0));
+
+                double r0 = 1.43 * scale;
+                double hw = r0 * 1.7320508;
+                double hBot = -r0;
+                double hTop = 2.0 * r0;
+                double dTri2D = Triangle2D(x - cx, y - cy, -hw, hBot, +hw, hBot, 0.0, hTop);
+                double dTriRound = dTri2D - 0.45;
+                return Math.Max(dTriRound, Math.Max(3.1 - z, z - 13.2));
+            };
+
+            Func<double, double, double, double> sdf = (x, y, z) =>
+            {
+                double ax = Math.Abs(x);
+
+                // 1) Stiff 3.5mm -> 5.0mm X-TRUSS Baseplate (lower Y-arm extended 1.0mm to -41.5mm for Row-2 barbs):
+                double dUpperY = Capsule2D(ax, y, 8.5, 11.0, 28.5, 46.8, 8.6);
+                double dLowerY = Capsule2D(ax, y, 6.0, 0.0, 14.5, -41.5, 8.2);
+                double dRow1Bridge = SdfMesher.Box2D(x, y + 18.0, 11.0, 10.0, 3.0);
+                double dCenterHub = SdfMesher.Box2D(x, y - 8.0, 15.4, 14.8, 5.5);
+                double dPlate2D = SdfMesher.SmoothMin(Math.Min(dUpperY, Math.Min(dLowerY, dRow1Bridge)), dCenterHub, 4.5);
+
+                double tUpper = Math.Max(0.0, Math.Min(1.0, (y - 19.0) / 16.0));
+                double plateTopZ = 3.5 + 1.5 * tUpper;
+                double dPlate = Math.Max(dPlate2D, Math.Max(0.0 - z, z - plateTopZ));
+
+                // 2) 2x Triangular Cutout-Matched J-Hooks w/ 13x7mm Pinch Paddles (3.25mm throat) & 4.4x2.4mm Zip-Tie Slots:
+                double dHookStem2D = Math.Max(Triangle2D(ax, y, 23.6, 43.8, 30.8, 45.6, 31.2, 51.4) - 1.8, dPlate2D);
+                double dHookStemRaw = Math.Max(dHookStem2D, Math.Max(4.6 - z, z - 12.8));
+                double dHookStemTopBevel = (dHookStem2D + (z - 10.6)) * 0.70710678;
+                double dHookStem = Math.Max(dHookStemRaw, dHookStemTopBevel);
+
+                const double cosA = 0.88294759; // cos(28 deg)
+                const double sinA = 0.46947156; // sin(28 deg)
+                double hdx = ax - 27.5;
+                double hdy = y - 45.8;
+                double hu = hdx * cosA - hdy * sinA;
+                double hv = hdx * sinA + hdy * cosA;
+
+                double dHookTongue2D = SdfMesher.Box2D(hu, hv + 4.8, 6.5, 4.8, 2.2);
+                double dHookTongueRaw = Math.Max(dHookTongue2D, Math.Max(8.25 - z, z - 11.80));
+                double dHookTongueBevel = (dHookTongue2D + (z - 10.9)) * 0.70710678;
+                double dHookTongue = Math.Max(dHookTongueRaw, dHookTongueBevel);
+
+                double dPlateWithRiser = SdfMesher.SmoothMin(dPlate, dHookStem, 1.2);
+                double dPlateAndHooks = SdfMesher.SmoothMin(dPlateWithRiser, dHookTongue, 0.5);
+
+                // Built-in 4.4 x 2.4mm zip-tie tunnel (clean 10-layer height @ 0.24mm on 0.6mm nozzle!):
+                double dZipSlot = Math.Max(
+                    SdfMesher.Box2D(hv - 2.2, z - 9.6, 2.2, 1.2, 0.55),
+                    Math.Abs(hu) - 10.0);
+                dPlateAndHooks = Math.Max(dPlateAndHooks, -dZipSlot);
+
+                // 3) 4x Lower 90A-Sized (+0.5mm thicker) Barbed Triangular Plugs (Row 1 @ +-7.1, -24.4; Row 2 @ +-14.5, -41.2)
+                double dT1 = barbedTriPlug90ASdf(ax, y, z, 7.1, -24.4);
+                double dT2 = barbedTriPlug90ASdf(ax, y, z, 14.5, -41.2);
+                double dTris = Math.Min(dT1, dT2);
+
+                double body = SdfMesher.SmoothMin(dPlateAndHooks, dTris, 0.7);
+
+                // 4) Standard 4x M4 Universal Mount Holes (+-7.5, +-7.5 centered at Y=+8.0mm) w/ Ø9.8mm x 2.3mm Washer Counterbores
+                double dxM = ax - 7.5;
+                double dyM = Math.Abs(y - 8.0) - 7.5;
+                double rM = Math.Sqrt(dxM * dxM + dyM * dyM);
+                double dM4Cut = Math.Min(rM - 2.15, Math.Max(rM - 4.90, 1.2 - z));
+
+                return Math.Max(body, -dM4Cut);
+            };
+
+            return SdfMesher.ExtractMesh("06e_Leatt55_Universal_Chest_Baseplate_90A_06Nozzle", sdf,
+                new Vec3(-43.0, -51.0, -0.3), new Vec3(43.0, 58.5, 17.5), step);
+        }
+
+        // =========================================================================
         // 06b (V2): LEATT 5.5 PRO RIGID 72D TPU DJI ACTION 5 PRO / GOPRO 3-PRONG ADAPTER
         //           WITH 19.0mm LENS-CENTERING OFFSET!
         //   - DJI Osmo Action 5 Pro (70.5 x 44.2 x 32.8mm) has its lens offset ~19.0mm from the mount center.
