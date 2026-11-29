@@ -1,0 +1,94 @@
+{
+    "type": "filament",
+    "from": "User",
+    "inherits": "Bambu TPU for AMS @BBL P2S",
+    "name": "Elegoo 72D TPU - 0.6mm HF TC",
+    "filament_settings_id": [
+        "Elegoo 72D TPU - 0.6mm HF TC"
+    ],
+    "version": "2.9.0.74",
+    "filament_extruder_variant": [
+        "Direct Drive Standard",
+        "Direct Drive High Flow",
+        "Direct Drive E3D High Flow"
+    ],
+    "filament_flow_ratio": [
+        "0.98",
+        "0.98",
+        "0.98"
+    ],
+    "filament_max_volumetric_speed": [
+        "12",
+        "18",
+        "18"
+    ],
+    "nozzle_temperature_range_low": [
+        "215"
+    ],
+    "nozzle_temperature_range_high": [
+        "250"
+    ],
+    "nozzle_temperature_initial_layer": [
+        "232",
+        "232",
+        "232"
+    ],
+    "nozzle_temperature": [
+        "238",
+        "238",
+        "238"
+    ],
+    "textured_plate_temp_initial_layer": [
+        "45"
+    ],
+    "textured_plate_temp": [
+        "45"
+    ],
+    "hot_plate_temp_initial_layer": [
+        "45"
+    ],
+    "hot_plate_temp": [
+        "45"
+    ],
+    "close_fan_the_first_x_layers": [
+        "2"
+    ],
+    "fan_min_speed": [
+        "30"
+    ],
+    "fan_max_speed": [
+        "60"
+    ],
+    "overhang_fan_threshold": [
+        "25%"
+    ],
+    "overhang_fan_speed": [
+        "85"
+    ],
+    "additional_cooling_fan_speed": [
+        "0"
+    ],
+    "optional_cooling_fan_speed": [
+        "0"
+    ],
+    "filament_retraction_length": [
+        "0.6",
+        "0.8",
+        "0.8"
+    ],
+    "filament_z_hop": [
+        "0.4",
+        "0.4",
+        "0.4"
+    ],
+    "filament_retraction_speed": [
+        "30",
+        "30",
+        "30"
+    ],
+    "filament_deretraction_speed": [
+        "25",
+        "25",
+        "25"
+    ]
+}
