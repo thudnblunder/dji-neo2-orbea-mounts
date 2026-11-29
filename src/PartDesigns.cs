@@ -2085,21 +2085,7 @@ namespace DjiNeo2OrbeaMounts
                             if ((float)dMountDeck < d) d = (float)dMountDeck;
                         }
 
-                        // 6) Flush Nose-to-Tail Strap Loops (same 04h 90A TPU strap retention!)
-                        if (x <= -68.0 && ay <= 13.0 && z >= -0.5 && z <= 7.5)
-                        {
-                            double dFrontLoop = SdfMesher.StealthBlock3D(x + 75.25, y, z - 3.25, 5.75, 11.5, 3.25, 2.5, 0.8);
-                            if ((float)dFrontLoop < d) d = (float)dFrontLoop;
-                            double dFrontSlot = Math.Max(SdfMesher.Box2D(x + 75.9, y, 1.90, 8.0, 0.9), Math.Max(-1.0 - z, z - 8.0));
-                            if ((float)(-dFrontSlot) > d) d = (float)(-dFrontSlot);
-                        }
-                        if (x >= 69.5 && ay <= 13.0 && z >= -0.5 && z <= 7.5)
-                        {
-                            double dRearLoop = SdfMesher.StealthBlock3D(x - 76.75, y, z - 3.25, 5.75, 11.5, 3.25, 2.5, 0.8);
-                            if ((float)dRearLoop < d) d = (float)dRearLoop;
-                            double dRearSlot = Math.Max(SdfMesher.Box2D(x - 77.4, y, 1.90, 8.0, 0.9), Math.Max(-1.0 - z, z - 8.0));
-                            if ((float)(-dRearSlot) > d) d = (float)(-dRearSlot);
-                        }
+                        // 6) Strap loops removed (clean strap-free deep-hook chest cradle!)
 
                         // 7) Twin Deep Longitudinal Stiffening Side-Keels
                         if (x >= -51.0 && x <= 67.0 && ay >= 11.2 && ay <= 17.5 && z >= -0.5 && z <= 6.8)
