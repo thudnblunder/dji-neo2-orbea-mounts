@@ -2883,14 +2883,14 @@ namespace DjiNeo2OrbeaMounts
         }
 
         // =========================================================================
-        // 06f: LEATT 5.5 PRO RIGID 72D TPU GOPRO 3-PRONG ADAPTER W/ PAUSE-EMBED M5 NYLOC POCKET!
+        // 06f (V2): LEATT 5.5 PRO RIGID 72D TPU GOPRO 3-PRONG ADAPTER W/ ZERO-SPIN PAUSE-EMBED M5 NYLOC!
         //   - Same 19.0mm lens-centering offset & 4x M4 baseplate pattern as 06b (06b left untouched!).
-        //   - Adds a thickened outer M5 Nyloc housing (X = 25.2..33.8mm, Ø17.2mm) with an internal
-        //     drop-in U-Hex capture pocket (8.10mm across flats, 5.25mm thick, Z = 13.45..21.70mm):
-        //       * Bottom half: exact 8.10mm hex V-cradle (zero spin!)
-        //       * Upper half: straight vertical 9.36mm drop-in walls so the M5 Nyloc drops straight
-        //         down from above during a print pause right at Z = 21.6mm!
-        //       * Bridges cleanly over the 5.25mm slot at Z = 21.8mm with ZERO supports!
+        //   - POINT-DOWN VERTICAL-FLATS M5 Nyloc pocket (7.98mm across vertical flats x 5.05mm thick,
+        //     X = 26.70..31.75mm, Z = 12.89..22.25mm):
+        //       * Vertical parallel side walls at Y = +-3.99mm (7.98mm total) clamp BOTH vertical hex flats
+        //         dead-snug from top to bottom — physically impossible for the 9.06–9.24mm diagonal to spin!
+        //       * Bottom 120-deg V-cradle seats the lower two hex flats cleanly at Z = 12.89..15.20mm.
+        //       * Pause at Z = 22.2mm, press M5 Nyloc point-down into the 7.98mm slot, resume to bridge roof!
         // =========================================================================
         public static MeshData BuildLeatt55GoPro3ProngPauseEmbedM5(double step = 0.24)
         {
@@ -2903,8 +2903,6 @@ namespace DjiNeo2OrbeaMounts
                 double dBase = SdfMesher.StealthBlock3D(x - 9.5, y, z - 3.0, 24.5, 15.0, 3.0, 4.5, 0.8);
 
                 // 2) Standard GoPro / DJI Action 5 Pro 3-Prong Mount Ears at X = 12.8, 19.0, 25.2mm:
-                //    - Inner two ears (12.8, 19.0): standard 3.0mm thick, Ø15.0mm (r=7.5)
-                //    - Outer ear (25.2): 3.0mm prong face at X=23.7..26.7 + reinforced Ø17.2mm (r=8.6) M5 Nyloc housing X=26.7..33.8mm!
                 double dEars = 1e9;
                 double[] earXs = new double[] { 12.8, 19.0, 25.2 };
                 for (int i = 0; i < earXs.Length; i++)
@@ -2928,14 +2926,15 @@ namespace DjiNeo2OrbeaMounts
                 double rGoPro = Math.Sqrt(y * y + (z - 17.5) * (z - 17.5));
                 cut = Math.Min(cut, Math.Max(rGoPro - 2.60, Math.Max(10.0 - x, x - 35.0)));
 
-                // B) Pause-Embed Drop-In U-Hex Capture Pocket for M5 Nyloc (DIN 985: 8.0mm AF x 5.0mm thick -> 8.10mm AF x 5.25mm!)
-                //    X in [26.70..31.95] (right behind 3rd ear's 3.0mm wall; 1.85mm solid outer cap X=31.95..33.80!)
-                //    Z in [13.45..21.70] -> Pause print at Z = 21.6mm, drop M5 Nyloc straight down, resume to bridge roof!
+                // B) ZERO-SPIN POINT-DOWN VERTICAL-FLATS M5 Nyloc Capture Pocket (7.98mm across flats x 5.05mm thick):
+                //    - Vertical wrench flats at |Y| <= 3.99mm (7.98mm wide — 9.1mm nut diagonal CANNOT spin!)
+                //    - Bottom 120-deg V-cradle: 0.5*|Y| - 0.8660254*dz <= 3.99 (bottom point at Z = 12.89mm)
+                //    - Flat bridge ceiling at Z = 22.25mm (dz <= +4.75mm) -> Pause at Z = 22.2mm, drop nut point-down, resume!
                 double dz = z - 17.5;
-                double dUHex2D = Math.Max(
-                    Math.Max(-4.05 - dz, dz - 4.20),
-                    Math.Max(ay - 4.68, ay * 0.8660254 - dz * 0.5 - 4.05));
-                double dM5NutPocket = Math.Max(dUHex2D, Math.Max(26.70 - x, x - 31.95));
+                double dPointDownHex2D = Math.Max(
+                    Math.Max(ay - 3.99, dz - 4.75),
+                    ay * 0.5 - dz * 0.8660254 - 3.99);
+                double dM5NutPocket = Math.Max(dPointDownHex2D, Math.Max(26.70 - x, x - 31.75));
                 cut = Math.Min(cut, dM5NutPocket);
 
                 // C) 4x M4 Mounting Bores + Top Crisp 6.90mm Zero-Spin M4 Nyloc Pockets at (+-7.5, +-7.5) (2.0mm solid floor!)
