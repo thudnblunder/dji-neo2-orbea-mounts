@@ -6,6 +6,10 @@
     "filament_settings_id": [
         "Elegoo 72D TPU - 0.6mm HF TC"
     ],
+    "compatible_printers": [
+        "Bambu Lab P2S 0.6 nozzle"
+    ],
+    "compatible_printers_condition": "",
     "version": "2.9.0.74",
     "filament_extruder_variant": [
         "Direct Drive Standard",
