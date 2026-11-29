@@ -1979,9 +1979,12 @@ namespace DjiNeo2OrbeaMounts
         }
 
         // =========================================================================
-        // 01k: CHEST-MOUNT DEEP-HOOK LOW-HANG EXO-CRADLE (72D OR 90A TPU — PRINT W/ SUPPORTS!)
-        //   - Same low-hang chest layout as 01j (4x M4 between curved arms @ X=+50mm, 04h strap loops,
-        //     twin stiffening side-keels, gimbal bumper, heatsink louvers),
+        // 01k (V3): CHEST-MOUNT DEEP-HOOK DUAL-ORIENTATION EXO-CRADLE (72D OR 90A TPU — PRINT W/ SUPPORTS!)
+        //   - Dual 15x15mm 4x M4 mounting stations so the cradle installs EITHER nose-down OR nose-up:
+        //       * Rear station @ X = +50.0mm (between curved locking arms -> nose-down low-hang)
+        //       * Front station @ X = -31.0mm (in the former front vent zone -> nose-up orientation)
+        //     Both stations have solid 5.55mm decks + Ø9.6mm top-access counterbores (1.80mm floor, flush below belly).
+        //   - Clean, trimmed flush nose (bulky front bumper slab & strap loops removed; self-supporting 29.4-deg chin kept).
         //   - PLUS 1.25cm (12.5mm) horizontal inward over-battery locking hooks extending from both
         //     curved arm tips (|Y| = 19.2 -> 5.0mm, X = 58.5..66.0mm, Z = 38.8..42.3mm) with rounded
         //     lead-in tips so the arms capture the entire top of the battery compartment!
@@ -1993,8 +1996,8 @@ namespace DjiNeo2OrbeaMounts
         {
             Vec3 minB, maxB;
             refCradleShell.GetBounds(out minB, out maxB);
-            if (-82.5 < minB.X) minB.X = -82.5;
-            if (84.0 > maxB.X) maxB.X = 84.0;
+            if (-75.0 < minB.X) minB.X = -75.0;
+            if (75.0 > maxB.X) maxB.X = 75.0;
             if (-23.0 < minB.Y) minB.Y = -23.0;
             if (23.0 > maxB.Y) maxB.Y = 23.0;
 
@@ -2045,40 +2048,29 @@ namespace DjiNeo2OrbeaMounts
                             d = (float)SdfMesher.SmoothMin(d, dDeepHook, 0.8);
                         }
 
-                        // 2) Self-supporting 29.4-deg front lower nose chin + integrated +2.4mm front gimbal bumper pad
+                        // 2) Clean, trimmed flush nose: self-supporting 29.4-deg lower nose chin only (front bumper slab removed!)
                         if (x <= -46.0 && z >= -0.5 && z <= 17.5)
                         {
                             float dChin = (float)NoseChin30DegFillSdf(x, y, z);
                             if (dChin < d) d = dChin;
                         }
-                        if (x >= -77.0 && x <= -66.0 && ay <= 16.5 && z >= 4.0 && z <= 37.5)
+
+                        // 3) Solid Front Mounting Deck in former vent zone (X in [-46.5..-15.5], |Y|<=13.4, Z in [0..5.55])
+                        //    Enables nose-up installation on the exact same 15x15mm Leatt chest baseplate!
+                        if (x >= -47.5 && x <= -14.5 && ay <= 15.0 && z >= -0.5 && z <= 6.2)
                         {
-                            double dBumper = SdfMesher.RoundedBox3D(x + 71.5, y, z - 21.0, 4.0, 14.2, 14.5, 2.2);
-                            double dGuardClip = Math.Max(dBumper, x - (-69.2));
-                            if ((float)dGuardClip < d) d = (float)dGuardClip;
+                            double dFrontMountDeck = SdfMesher.StealthBlock3D(x + 31.0, y, z - 2.775, 15.5, 13.4, 2.775, 3.0, 0.6);
+                            if ((float)dFrontMountDeck < d) d = (float)dFrontMountDeck;
                         }
 
-                        // 3) Integrated Front Heatsink Mud-Louver Bars
-                        if (x >= -42.0 && x <= -20.5 && ay <= 12.0 && z >= -0.5 && z <= 3.5)
-                        {
-                            double dLouvers = 1e9;
-                            double[] slatXs = new double[] { -37.2, -31.2, -25.2 };
-                            for (int s = 0; s < slatXs.Length; s++)
-                            {
-                                double dSlat = SdfMesher.RoundedBox3D(x - slatXs[s], y, z - 1.35, 1.45, 11.6, 1.35, 0.4);
-                                if (dSlat < dLouvers) dLouvers = dSlat;
-                            }
-                            if ((float)dLouvers < d) d = (float)dLouvers;
-                        }
-
-                        // 4) Clean solid lower-belly floor across old center zone
+                        // 4) Clean solid lower-belly floor across center zone
                         if (x >= -17.0 && x <= 37.0 && ay <= 13.5 && z >= -0.5 && z <= 3.5)
                         {
                             double dFloor = SdfMesher.RoundedBox3D(x - 10.0, y, z - 1.40, 26.5, 12.2, 1.40, 0.6);
                             if ((float)dFloor < d) d = (float)dFloor;
                         }
 
-                        // 5) Solid Upper Mounting Deck RIGHT BETWEEN THE CURVED LOCKING ARMS (X in [35..66])
+                        // 5) Solid Rear Mounting Deck RIGHT BETWEEN THE CURVED LOCKING ARMS (X in [35..66])
                         if (x >= 34.0 && x <= 67.5 && ay <= 15.0 && z >= -0.5 && z <= 6.2)
                         {
                             double dMountDeck = SdfMesher.StealthBlock3D(x - 50.5, y, z - 2.775, 15.5, 13.4, 2.775, 3.0, 0.6);
@@ -2094,10 +2086,20 @@ namespace DjiNeo2OrbeaMounts
                             if ((float)dKeel < d) d = (float)dKeel;
                         }
 
-                        // 8) 4x M4 Mount Bores + Top-Access Ø9.6mm Counterbores BETWEEN THE CURVED ARMS (X = +50.0, Y = 0)
+                        // 8a) Rear 4x M4 Mount Bores + Top-Access Ø9.6mm Counterbores BETWEEN THE CURVED ARMS (X = +50.0, Y = 0)
                         if (x >= 36.5 && x <= 63.5 && ay <= 13.5 && z <= 6.5)
                         {
                             double dxM = Math.Abs(x - 50.00) - 7.50;
+                            double dyM = ay - 7.50;
+                            double rM = Math.Sqrt(dxM * dxM + dyM * dyM);
+                            double dBoltCut = Math.Min(rM - 2.15, Math.Max(rM - 4.80, 1.80 - z));
+                            if ((float)(-dBoltCut) > d) d = (float)(-dBoltCut);
+                        }
+
+                        // 8b) Front 4x M4 Mount Bores + Top-Access Ø9.6mm Counterbores IN FORMER VENT ZONE (X = -31.0, Y = 0)
+                        if (x >= -44.5 && x <= -17.5 && ay <= 13.5 && z <= 6.5)
+                        {
+                            double dxM = Math.Abs(x + 31.00) - 7.50;
                             double dyM = ay - 7.50;
                             double rM = Math.Sqrt(dxM * dxM + dyM * dyM);
                             double dBoltCut = Math.Min(rM - 2.15, Math.Max(rM - 4.80, 1.80 - z));
