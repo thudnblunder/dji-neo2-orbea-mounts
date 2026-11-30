@@ -2200,17 +2200,18 @@ namespace DjiNeo2OrbeaMounts
                             double dEars = Math.Max(ey, Math.Min(rPivot, dStem));
                             d = (float)SdfMesher.SmoothMin(d, dEars, 1.0);
 
-                            // M5 Thumbscrew Bore (Ø5.2mm -> r = 2.60mm) through both ears along Y at (X = -83.5, Z = 7.5):
-                            double rBore = Math.Sqrt((x + 83.5) * (x + 83.5) + (z - 7.5) * (z - 7.5)) - 2.60;
+                            // Snug M4 Hinge Bore (Ø4.3mm -> r = 2.15mm) through both ears along Y at (X = -83.5, Z = 7.5), matching 06i!
+                            double rBore = Math.Sqrt((x + 83.5) * (x + 83.5) + (z - 7.5) * (z - 7.5)) - 2.15;
                             double dBoreCut = Math.Max(rBore, ay - 6.0);
                             if ((float)(-dBoreCut) > d) d = (float)(-dBoreCut);
                         }
 
-                        // 3) Clean solid floor across entire belly (no M4 holes needed — mounts via front GoPro prongs!)
-                        if (x >= -47.0 && x <= 67.0 && ay <= 14.0 && z >= -0.5 && z <= 3.5)
+                        // 3) Simplified, completely solid flat bottom deck (X in [-50.0..+66.5], |Y|<=16.5, Z in [0..5.55]):
+                        //    Closes every hole, vent, and floor step into one clean, stiff slab flush with the belly deck!
+                        if (x >= -51.5 && x <= 68.0 && ay <= 17.5 && z >= -0.5 && z <= 6.2)
                         {
-                            double dFloor = SdfMesher.RoundedBox3D(x - 10.0, y, z - 1.45, 56.5, 12.6, 1.45, 0.6);
-                            if ((float)dFloor < d) d = (float)dFloor;
+                            double dSolidBottom = SdfMesher.RoundedBox3D(x - 8.25, y, z - 2.775, 58.25, 16.5, 2.775, 1.0);
+                            if ((float)dSolidBottom < d) d = (float)dSolidBottom;
                         }
 
                         // 4) Twin Deep Longitudinal Stiffening Side-Keels
@@ -3308,6 +3309,67 @@ namespace DjiNeo2OrbeaMounts
 
             return SdfMesher.ExtractMesh("06i_Leatt55_GoPro_3Prong_Centered_72D", sdf,
                 new Vec3(-16.0, -30.0, -0.3), new Vec3(16.0, 16.0, 26.0), step);
+        }
+
+        // =========================================================================
+        // 06j: OFFSET (+19.0mm LENS-CENTERED) 72D TPU GOPRO 3-PRONG ADAPTER W/ OPEN PULL-IN M4 HEX JAM POCKET!
+        //   - New sibling of 06b & 06f (06b, 06f, 06i left 100% untouched!):
+        //     * Same +19.0mm lens-centering offset (earXs = 12.8, 19.0, 25.2mm, Y = 0, Z = 17.5mm) & 4x M4 square.
+        //     * Outer right ear extended +3.4mm (X = 25.5..30.1mm, Ø15.0mm) with an OPEN-FACE, tight pull-in M4
+        //       hex jam pocket (6.85mm across flats, self-supporting 60-deg roof, Ø4.3mm M4 hinge bore) —
+        //       exact same jam-fit pocket as 06i! ZERO pauses, ZERO supports!
+        // =========================================================================
+        public static MeshData BuildLeatt55GoPro3ProngOffsetM4Jam(double step = 0.24)
+        {
+            Func<double, double, double, double> sdf = (x, y, z) =>
+            {
+                double ax = Math.Abs(x);
+                double ay = Math.Abs(y);
+
+                // 1) Stiff 6.0mm-thick Offset Base Plate: X in [-15.0..+32.0] (47mm wide), Y in [-15.0..+15.0] (30mm tall)
+                double dBase = SdfMesher.StealthBlock3D(x - 8.5, y, z - 3.0, 23.5, 15.0, 3.0, 4.5, 0.8);
+
+                // 2) Standard +19.0mm Lens-Centered GoPro 3-Prong Mount Ears at X = 12.8, 19.0, 25.2mm:
+                double dEars = 1e9;
+                double[] earXs = new double[] { 12.8, 19.0, 25.2 };
+                for (int i = 0; i < earXs.Length; i++)
+                {
+                    double ex = Math.Abs(x - earXs[i]) - 1.50;
+                    double rPivot = Math.Sqrt(y * y + (z - 17.5) * (z - 17.5)) - 7.5;
+                    double dStem = Math.Max(ay - 7.5, Math.Max(5.0 - z, z - 17.5));
+                    double dEar = Math.Max(ex, Math.Min(rPivot, dStem));
+                    if (dEar < dEars) dEars = dEar;
+                }
+
+                // Flush +3.4mm outer M4 hex nut boss on right ear (X = 25.5..30.1mm, Ø15.0mm matching ear profile):
+                double rBoss = Math.Sqrt(y * y + (z - 17.5) * (z - 17.5)) - 7.5;
+                double dBossStem = Math.Max(ay - 7.5, Math.Max(5.0 - z, z - 17.5));
+                double dNutBoss = Math.Max(Math.Max(25.5 - x, x - 30.1), Math.Min(rBoss, dBossStem));
+
+                double body = SdfMesher.SmoothMin(dBase, Math.Min(dEars, dNutBoss), 0.8);
+
+                double cut = 1e9;
+                // A) Snug M4 Hinge Bore (Ø4.3mm -> r=2.15mm) straight through all 3 ears:
+                double rGoPro = Math.Sqrt(y * y + (z - 17.5) * (z - 17.5));
+                cut = Math.Min(cut, Math.Max(rGoPro - 2.15, Math.Max(10.0 - x, x - 32.0)));
+
+                // B) Open-Face Tight Pull-In M4 Hex Jam Pocket on outer face of right ear (X = 26.7..31.5mm, 3.4mm deep):
+                //    6.85mm across flats (0.15mm jam interference on 7.0mm DIN 934 M4 hex nut), point-up/down 60-deg roof!
+                double dM4JamHex = Math.Max(SdfMesher.Hexagon2D(ay, z - 17.5, 6.85), 26.70 - x);
+                cut = Math.Min(cut, dM4JamHex);
+
+                // C) 4x M4 Mounting Bores + Top Crisp 6.90mm Zero-Spin M4 Nyloc Pockets at (+-7.5, +-7.5) (2.0mm solid floor!)
+                double dxM = ax - 7.5;
+                double dyM = ay - 7.5;
+                double rM = Math.Sqrt(dxM * dxM + dyM * dyM);
+                double dHexM4 = Math.Max(SdfMesher.Hexagon2D(dxM, dyM, 6.90), 2.0 - z);
+                cut = Math.Min(cut, Math.Min(rM - 2.10, dHexM4));
+
+                return Math.Max(body, -cut);
+            };
+
+            return SdfMesher.ExtractMesh("06j_Leatt55_GoPro_3Prong_Offset_M4Jam_72D", sdf,
+                new Vec3(-16.0, -16.0, -0.3), new Vec3(33.5, 16.0, 26.0), step);
         }
     }
 }
