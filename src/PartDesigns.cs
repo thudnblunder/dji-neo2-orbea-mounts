@@ -3248,24 +3248,23 @@ namespace DjiNeo2OrbeaMounts
         }
 
         // =========================================================================
-        // 06i: CENTERED RIGID 72D TPU GOPRO 3-PRONG ADAPTER W/ ZERO-SPIN PAUSE-EMBED M5 NYLOC!
-        //   - New centered sibling of 06f (06b & 06f left 100% untouched!) for the Neo 2 cradle:
+        // 06i: CENTERED RIGID 72D TPU GOPRO 3-PRONG ADAPTER W/ OPEN PULL-IN M4 HEX JAM POCKET!
+        //   - Centered sibling of 06b (06b & 06f left 100% untouched!) for the Neo 2 cradle:
         //     * 3 GoPro prongs DEAD-CENTER on X = 0.0mm (ears at X = -6.2, 0.0, +6.2mm), shifted to Y = -19.0mm
         //       so all 4x M4 top-drop Nyloc pockets at (+-7.5, +-7.5) stay 100% open & unobstructed!
-        //     * Symmetric 15x15mm M4 pattern lets you bolt it hinge-down OR flipped 180-deg hinge-up!
-        //     * Same proven ZERO-SPIN POINT-DOWN VERTICAL-FLATS M5 Nyloc pocket as 06f V2
-        //       (7.98mm across vertical flats x 5.05mm thick, X = 7.70..12.75mm, Z = 12.89..22.25mm, pause @ Z=22.3mm).
+        //     * Outer right ear extended +3.4mm (X = +7.7..+11.1mm) with an OPEN-FACE, tight jam-fit M4 hex pocket
+        //       (6.85mm across flats, self-supporting point-up/point-down 60-deg roof, Ø4.3mm M4 hinge bore):
+        //       tightening the M4 bolt pulls the M4 hex nut straight in and jams it rock-solid — ZERO pauses, ZERO supports!
         // =========================================================================
-        public static MeshData BuildLeatt55GoPro3ProngCenteredPauseEmbedM5(double step = 0.24)
+        public static MeshData BuildLeatt55GoPro3ProngCentered(double step = 0.24)
         {
             Func<double, double, double, double> sdf = (x, y, z) =>
             {
                 double ax = Math.Abs(x);
                 double ay = Math.Abs(y);
 
-                // 1) Stiff 6.0mm-thick Centered Base Plate: X in [-15.0..+16.5] (31.5mm wide), Y in [-29.5..+15.0] (44.5mm tall)
-                //    Fully supports the Ø17.2mm M5 nut housing with zero corner overhang!
-                double dBase = SdfMesher.StealthBlock3D(x - 0.75, y + 7.25, z - 3.0, 15.75, 22.25, 3.0, 3.0, 0.8);
+                // 1) Stiff 6.0mm-thick Symmetric Centered Base Plate: X in [-15.0..+15.0] (30mm wide), Y in [-28.5..+15.0] (43.5mm tall)
+                double dBase = SdfMesher.StealthBlock3D(x, y + 6.75, z - 3.0, 15.0, 21.75, 3.0, 4.5, 0.8);
 
                 // 2) Centered 3-Prong GoPro Mount Ears at X = -6.2, 0.0, +6.2mm, Y = -19.0mm, Z = 17.5mm:
                 double dyE = Math.Abs(y + 19.0);
@@ -3280,25 +3279,22 @@ namespace DjiNeo2OrbeaMounts
                     if (dEar < dEars) dEars = dEar;
                 }
 
-                // Reinforced M5 Nyloc Capture Housing on outer side of right prong (X in [6.5..14.8], Ø17.2mm rounded):
-                double rNutBoss = Math.Sqrt(dyE * dyE + (z - 17.5) * (z - 17.5)) - 8.6;
-                double dNutStem = Math.Max(dyE - 8.6, Math.Max(5.0 - z, z - 17.5));
-                double dNutHousing = Math.Max(Math.Max(6.5 - x, x - 14.8), Math.Min(rNutBoss, dNutStem));
+                // Flush +3.4mm outer hex nut boss on right ear (X = 6.5..11.1mm, Ø15.0mm matching ear profile):
+                double rBoss = Math.Sqrt(dyE * dyE + (z - 17.5) * (z - 17.5)) - 7.5;
+                double dBossStem = Math.Max(dyE - 7.5, Math.Max(5.0 - z, z - 17.5));
+                double dNutBoss = Math.Max(Math.Max(6.5 - x, x - 11.1), Math.Min(rBoss, dBossStem));
 
-                double body = SdfMesher.SmoothMin(dBase, SdfMesher.SmoothMin(dEars, dNutHousing, 0.6), 0.8);
+                double body = SdfMesher.SmoothMin(dBase, Math.Min(dEars, dNutBoss), 0.8);
 
                 double cut = 1e9;
-                // A) Standard M5 Thumbscrew Bore (Ø5.2mm -> r=2.60mm) straight through all 3 ears & outer nut end-cap:
+                // A) Snug M4 Hinge Bore (Ø4.3mm -> r=2.15mm) straight through all 3 ears:
                 double rGoPro = Math.Sqrt(dyE * dyE + (z - 17.5) * (z - 17.5));
-                cut = Math.Min(cut, Math.Max(rGoPro - 2.60, Math.Max(-9.0 - x, x - 16.0)));
+                cut = Math.Min(cut, Math.Max(rGoPro - 2.15, Math.Max(-10.0 - x, x - 13.0)));
 
-                // B) ZERO-SPIN POINT-DOWN VERTICAL-FLATS M5 Nyloc Capture Pocket (7.98mm across flats x 5.05mm thick):
-                double dz = z - 17.5;
-                double dPointDownHex2D = Math.Max(
-                    Math.Max(dyE - 3.99, dz - 4.75),
-                    dyE * 0.5 - dz * 0.8660254 - 3.99);
-                double dM5NutPocket = Math.Max(dPointDownHex2D, Math.Max(7.70 - x, x - 12.75));
-                cut = Math.Min(cut, dM5NutPocket);
+                // B) Open-Face Tight Pull-In M4 Hex Jam Pocket on outer face of right ear (X = 7.7..12.0mm, 3.4mm deep):
+                //    6.85mm across flats (0.15mm jam interference on 7.0mm DIN 934 M4 hex nut), point-up/down 60-deg roof!
+                double dM4JamHex = Math.Max(SdfMesher.Hexagon2D(dyE, z - 17.5, 6.85), 7.70 - x);
+                cut = Math.Min(cut, dM4JamHex);
 
                 // C) 4x M4 Mounting Bores + Top Crisp 6.90mm Zero-Spin M4 Nyloc Pockets at (+-7.5, +-7.5) (2.0mm solid floor!)
                 double dxM = ax - 7.5;
@@ -3310,8 +3306,8 @@ namespace DjiNeo2OrbeaMounts
                 return Math.Max(body, -cut);
             };
 
-            return SdfMesher.ExtractMesh("06i_Leatt55_GoPro_3Prong_Centered_PauseEmbed_M5_72D", sdf,
-                new Vec3(-16.0, -31.0, -0.3), new Vec3(18.0, 16.0, 27.0), step);
+            return SdfMesher.ExtractMesh("06i_Leatt55_GoPro_3Prong_Centered_72D", sdf,
+                new Vec3(-16.0, -30.0, -0.3), new Vec3(16.0, 16.0, 26.0), step);
         }
     }
 }
