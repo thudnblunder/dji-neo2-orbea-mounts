@@ -2117,6 +2117,120 @@ namespace DjiNeo2OrbeaMounts
         }
 
         // =========================================================================
+        // 01l: CHEST-MOUNT DEEP-HOOK CRADLE WITH INTEGRATED FRONT-NOSE 2-PRONG GOPRO MOUNT!
+        //   - New sibling of 01k V3 (01k left 100% untouched!):
+        //     * Centered 2-prong GoPro mating ears built directly into the front of the nose
+        //       (Y = -3.1 & +3.1mm, 3.0mm thick ears w/ 3.2mm center slot, pivot at X=-83.5, Z=7.5mm,
+        //       Ø5.2mm M5 thumbscrew bore, sitting flat on Z=0..15.0mm -> ZERO supports on prongs!).
+        //     * 10.35mm pivot-to-nose clearance clears 06i's Ø17.2mm M5 nut housing across full 180-deg swing.
+        //     * Clean solid underside floor, trimmed flush nose, strap-free, 1.25cm over-battery locking hooks.
+        // =========================================================================
+        public static MeshData BuildCradleChestDeepHookGoProNose(
+            string name,
+            MeshData refCradleShell,
+            double step = 0.36)
+        {
+            Vec3 minB, maxB;
+            refCradleShell.GetBounds(out minB, out maxB);
+            if (-93.0 < minB.X) minB.X = -93.0;
+            if (75.0 > maxB.X) maxB.X = 75.0;
+            if (-23.0 < minB.Y) minB.Y = -23.0;
+            if (23.0 > maxB.Y) maxB.Y = 23.0;
+
+            double ox = minB.X - 2.0 * step;
+            double oy = minB.Y - 2.0 * step;
+            double oz = Math.Floor((minB.Z - step) / step) * step - 0.5 * step;
+
+            int nx = (int)Math.Ceiling((maxB.X + 2.0 * step - ox) / step) + 2;
+            int ny = (int)Math.Ceiling((maxB.Y + 2.0 * step - oy) / step) + 2;
+            int nz = (int)Math.Ceiling((maxB.Z + 2.0 * step - oz) / step) + 2;
+
+            float[,,] grid = SdfMesher.ComputeMeshSignedDistanceGrid(refCradleShell, ox, oy, oz, nx, ny, nz, step);
+
+            for (int ix = 0; ix <= nx; ix++)
+            {
+                double x = ox + ix * step;
+                for (int iy = 0; iy <= ny; iy++)
+                {
+                    double y = oy + iy * step;
+                    double ay = Math.Abs(y);
+                    for (int iz = 0; iz <= nz; iz++)
+                    {
+                        double z = oz + iz * step;
+                        float d = grid[ix, iy, iz];
+
+                        // 1) Plug circular rear-arm side holes and smoothly taper rear locking arms
+                        if (x >= 46.5 && x <= 59.5 && ay >= 16.2 && z >= 0.0 && z <= 12.5)
+                        {
+                            float dPlug = (float)RearArmBaseHolePlugSdf(x, y, z);
+                            if (dPlug < d) d = dPlug;
+                        }
+                        if (x >= 43.0 && ay >= 18.0)
+                        {
+                            float dTrim = -(float)RearFlexClipReinforcedTrimSdf(x, y, z);
+                            if (dTrim > d) d = dTrim;
+                        }
+
+                        // 1b) Deep 1.25cm (12.5mm) horizontal inward over-battery locking hooks
+                        if (x >= 57.0 && x <= 68.0 && ay >= 4.0 && ay <= 20.5 && z >= 37.5 && z <= 43.5)
+                        {
+                            double dDeepHook = SdfMesher.RoundedBox3D(x - 62.25, ay - 12.10, z - 40.55, 3.75, 7.10, 1.75, 0.90);
+                            double dLeadIn = ((6.6 - ay) + (39.9 - z)) * 0.70710678;
+                            dDeepHook = Math.Max(dDeepHook, dLeadIn);
+                            d = (float)SdfMesher.SmoothMin(d, dDeepHook, 0.8);
+                        }
+
+                        // 2) Clean trimmed flush nose (self-supporting 29.4-deg chin, no bulky bumper slab)
+                        if (x <= -46.0 && z >= -0.5 && z <= 17.5)
+                        {
+                            float dChin = (float)NoseChin30DegFillSdf(x, y, z);
+                            if (dChin < d) d = dChin;
+                        }
+
+                        // 2b) CENTERED 2-PRONG GOPRO MOUNT BUILT INTO FRONT OF NOSE!
+                        //     2 ears at Y = +-3.1mm (3.0mm thick each -> 3.2mm center slot for 06i middle ear),
+                        //     pivot at (X = -83.5, Z = 7.5), Ø15.0mm rounded tips, flat on bed Z = 0..15.0mm!
+                        //     Strictly clipped outside the inner gimbal vault (x <= -63.0 - 0.62*z) so inside stays 100% smooth!
+                        if (x >= -92.5 && x <= -60.0 && ay <= 7.0 && z >= -0.5 && z <= 17.0)
+                        {
+                            double ey = Math.Abs(ay - 3.10) - 1.50;
+                            double rPivot = Math.Sqrt((x + 83.5) * (x + 83.5) + (z - 7.5) * (z - 7.5)) - 7.5;
+                            double xRearSafe = -63.0 - 0.62 * Math.Max(0.0, z);
+                            double dStem = Math.Max(Math.Max(-83.5 - x, x - xRearSafe), Math.Max(0.0 - z, z - 15.0));
+                            double dEars = Math.Max(ey, Math.Min(rPivot, dStem));
+                            d = (float)SdfMesher.SmoothMin(d, dEars, 1.0);
+
+                            // M5 Thumbscrew Bore (Ø5.2mm -> r = 2.60mm) through both ears along Y at (X = -83.5, Z = 7.5):
+                            double rBore = Math.Sqrt((x + 83.5) * (x + 83.5) + (z - 7.5) * (z - 7.5)) - 2.60;
+                            double dBoreCut = Math.Max(rBore, ay - 6.0);
+                            if ((float)(-dBoreCut) > d) d = (float)(-dBoreCut);
+                        }
+
+                        // 3) Clean solid floor across entire belly (no M4 holes needed — mounts via front GoPro prongs!)
+                        if (x >= -47.0 && x <= 67.0 && ay <= 14.0 && z >= -0.5 && z <= 3.5)
+                        {
+                            double dFloor = SdfMesher.RoundedBox3D(x - 10.0, y, z - 1.45, 56.5, 12.6, 1.45, 0.6);
+                            if ((float)dFloor < d) d = (float)dFloor;
+                        }
+
+                        // 4) Twin Deep Longitudinal Stiffening Side-Keels
+                        if (x >= -51.0 && x <= 67.0 && ay >= 11.2 && ay <= 17.5 && z >= -0.5 && z <= 6.8)
+                        {
+                            double dKeel = SdfMesher.RoundedBox3D(x - 8.0, ay - 14.4, z - 3.1, 58.0, 2.4, 3.1, 1.0);
+                            if ((float)dKeel < d) d = (float)dKeel;
+                        }
+
+                        grid[ix, iy, iz] = d;
+                    }
+                }
+            }
+
+            var result = SdfMesher.ExtractFromGrid(name, grid, ox, oy, oz, step, null);
+            result.SnapBottomToZero();
+            return result;
+        }
+
+        // =========================================================================
         // 05c: RIGID BACKBONE SPINE PLATE FOR 01h HYBRID 90A EXO-CRADLE
         //   - Print in Elegoo 72D TPU or PETG (flat on bed, ~10 min, ZERO supports!)
         //   - 113.2 x 23.6 x 3.50 mm (snaps flush into 01h's underside recess!)
@@ -3032,6 +3146,172 @@ namespace DjiNeo2OrbeaMounts
 
             return SdfMesher.ExtractMesh("06f_Leatt55_GoPro_3Prong_PauseEmbed_M5_72D", sdf,
                 new Vec3(-16.0, -16.0, -0.3), new Vec3(35.0, 16.0, 27.0), step);
+        }
+
+        // =========================================================================
+        // 06h: LEATT 5.5 PRO DUAL-MOUNT STIFFENED 95A/90A CHEST BASEPLATE (0.6mm HF TC NOZZLE!)
+        //   - New extended sibling of 06g (06g & 06e left 100% untouched!):
+        //     * Upper 4x M4 station @ Y = +8.0mm (48 x 33mm anti-roll hub) -> Action 5 Pro via 06b/06f!
+        //     * Lower 4x M4 station @ Y = -65.0mm (42 x 31mm hub extending below Row-2 barbs @ Y = -41.2mm)
+        //       -> DJI Neo 2 Cradle via centered 06i GoPro adapter + 01l nose-prong cradle!
+        //     * 73.0mm vertical center-to-center spacing clears both devices & thumbscrews cleanly.
+        //     * Same uniform 5.5mm thickness, 2.6mm solid bolt flanges, Ø9.8 x 2.9mm washer pockets,
+        //       5.5mm straight barb shafts, and 3.25mm J-hook pinch throat!
+        // =========================================================================
+        public static MeshData BuildLeatt55DualMountChestBaseplate95A(double step = 0.27)
+        {
+            Func<double, double, double, double, double, double> barbedTriPlugStiffSdf = (x, y, z, cx, cy) =>
+            {
+                double scale = 1.0;
+                if (z >= 11.0 && z <= 12.2)
+                    scale = 1.0 + 0.27 * ((z - 11.0) / 1.2);
+                else if (z > 12.2)
+                    scale = Math.Max(0.28, 1.27 - 0.99 * ((z - 12.2) / 3.0));
+
+                double r0 = 1.43 * scale;
+                double hw = r0 * 1.7320508;
+                double hBot = -r0;
+                double hTop = 2.0 * r0;
+                double dTri2D = Triangle2D(x - cx, y - cy, -hw, hBot, +hw, hBot, 0.0, hTop);
+                double dTriRound = dTri2D - 0.45;
+                return Math.Max(dTriRound, Math.Max(5.1 - z, z - 15.2));
+            };
+
+            Func<double, double, double, double> sdf = (x, y, z) =>
+            {
+                double ax = Math.Abs(x);
+
+                // 1) Uniform 5.5mm-thick stiffened X-truss + Upper 48x33mm Hub (@ Y=+8) + Lower 42x31mm Hub (@ Y=-65):
+                double dUpperY = Capsule2D(ax, y, 10.5, 11.0, 28.5, 46.8, 9.6);
+                double dLowerY = Capsule2D(ax, y, 7.5, 0.0, 14.5, -41.5, 9.2);
+                double dLowerExt = Capsule2D(ax, y, 14.5, -41.5, 11.5, -65.0, 9.2);
+                double dRow1Bridge = SdfMesher.Box2D(x, y + 18.0, 12.5, 10.5, 3.0);
+                double dCenterHub = SdfMesher.Box2D(x, y - 8.0, 24.0, 16.5, 6.0);
+                double dLowerHub = SdfMesher.Box2D(x, y + 65.0, 21.0, 15.5, 5.5);
+
+                double dTruss = Math.Min(dUpperY, Math.Min(dLowerY, Math.Min(dLowerExt, dRow1Bridge)));
+                double dHubs = Math.Min(dCenterHub, dLowerHub);
+                double dPlate2D = SdfMesher.SmoothMin(dTruss, dHubs, 5.0);
+                double dPlate = Math.Max(dPlate2D, Math.Max(0.0 - z, z - 5.5));
+
+                // 2) 2x Triangular Cutout-Matched J-Hooks (exact 3.25mm pinch throat above Z=5.5mm):
+                double dHookStem2D = Math.Max(Triangle2D(ax, y, 23.6, 43.8, 30.8, 45.6, 31.2, 51.4) - 1.8, dPlate2D);
+                double dHookStemRaw = Math.Max(dHookStem2D, Math.Max(5.1 - z, z - 13.3));
+                double dHookStemTopBevel = (dHookStem2D + (z - 11.1)) * 0.70710678;
+                double dHookStem = Math.Max(dHookStemRaw, dHookStemTopBevel);
+
+                const double cosA = 0.88294759; // cos(28 deg)
+                const double sinA = 0.46947156; // sin(28 deg)
+                double hdx = ax - 27.5;
+                double hdy = y - 45.8;
+                double hu = hdx * cosA - hdy * sinA;
+                double hv = hdx * sinA + hdy * cosA;
+
+                double dHookTongue2D = SdfMesher.Box2D(hu, hv + 4.8, 6.5, 4.8, 2.2);
+                double dHookTongueRaw = Math.Max(dHookTongue2D, Math.Max(8.75 - z, z - 12.30));
+                double dHookTongueBevel = (dHookTongue2D + (z - 11.4)) * 0.70710678;
+                double dHookTongue = Math.Max(dHookTongueRaw, dHookTongueBevel);
+
+                double dPlateWithRiser = SdfMesher.SmoothMin(dPlate, dHookStem, 1.2);
+                double dPlateAndHooks = SdfMesher.SmoothMin(dPlateWithRiser, dHookTongue, 0.5);
+
+                // Built-in 4.4 x 2.4mm zip-tie tunnel (z = 8.9..11.3mm):
+                double dZipSlot = Math.Max(
+                    SdfMesher.Box2D(hv - 2.2, z - 10.1, 2.2, 1.2, 0.55),
+                    Math.Abs(hu) - 10.0);
+                dPlateAndHooks = Math.Max(dPlateAndHooks, -dZipSlot);
+
+                // 3) 4x Barbed Triangular Plugs (Row 1 @ +-7.1, -24.4; Row 2 @ +-14.5, -41.2; 5.5mm shaft above Z=5.5):
+                double dT1 = barbedTriPlugStiffSdf(ax, y, z, 7.1, -24.4);
+                double dT2 = barbedTriPlugStiffSdf(ax, y, z, 14.5, -41.2);
+                double dTris = Math.Min(dT1, dT2);
+
+                double body = SdfMesher.SmoothMin(dPlateAndHooks, dTris, 0.7);
+
+                // 4a) Upper 4x M4 Mount Holes (+-7.5, +-7.5 centered at Y=+8.0mm) w/ Ø9.8 x 2.9mm washer pockets:
+                double dxU = ax - 7.5;
+                double dyU = Math.Abs(y - 8.0) - 7.5;
+                double rU = Math.Sqrt(dxU * dxU + dyU * dyU);
+                double dM4Upper = Math.Min(rU - 2.15, Math.Max(rU - 4.90, 2.6 - z));
+
+                // 4b) Lower 4x M4 Mount Holes (+-7.5, +-7.5 centered at Y=-65.0mm) w/ Ø9.8 x 2.9mm washer pockets:
+                double dxL = ax - 7.5;
+                double dyL = Math.Abs(y + 65.0) - 7.5;
+                double rL = Math.Sqrt(dxL * dxL + dyL * dyL);
+                double dM4Lower = Math.Min(rL - 2.15, Math.Max(rL - 4.90, 2.6 - z));
+
+                return Math.Max(body, -Math.Min(dM4Upper, dM4Lower));
+            };
+
+            return SdfMesher.ExtractMesh("06h_Leatt55_DualMount_Chest_Baseplate_95A_06Nozzle", sdf,
+                new Vec3(-43.0, -83.0, -0.3), new Vec3(43.0, 58.5, 18.0), step);
+        }
+
+        // =========================================================================
+        // 06i: CENTERED RIGID 72D TPU GOPRO 3-PRONG ADAPTER W/ ZERO-SPIN PAUSE-EMBED M5 NYLOC!
+        //   - New centered sibling of 06f (06b & 06f left 100% untouched!) for the Neo 2 cradle:
+        //     * 3 GoPro prongs DEAD-CENTER on X = 0.0mm (ears at X = -6.2, 0.0, +6.2mm), shifted to Y = -19.0mm
+        //       so all 4x M4 top-drop Nyloc pockets at (+-7.5, +-7.5) stay 100% open & unobstructed!
+        //     * Symmetric 15x15mm M4 pattern lets you bolt it hinge-down OR flipped 180-deg hinge-up!
+        //     * Same proven ZERO-SPIN POINT-DOWN VERTICAL-FLATS M5 Nyloc pocket as 06f V2
+        //       (7.98mm across vertical flats x 5.05mm thick, X = 7.70..12.75mm, Z = 12.89..22.25mm, pause @ Z=22.3mm).
+        // =========================================================================
+        public static MeshData BuildLeatt55GoPro3ProngCenteredPauseEmbedM5(double step = 0.24)
+        {
+            Func<double, double, double, double> sdf = (x, y, z) =>
+            {
+                double ax = Math.Abs(x);
+                double ay = Math.Abs(y);
+
+                // 1) Stiff 6.0mm-thick Centered Base Plate: X in [-15.0..+16.5] (31.5mm wide), Y in [-29.5..+15.0] (44.5mm tall)
+                //    Fully supports the Ø17.2mm M5 nut housing with zero corner overhang!
+                double dBase = SdfMesher.StealthBlock3D(x - 0.75, y + 7.25, z - 3.0, 15.75, 22.25, 3.0, 3.0, 0.8);
+
+                // 2) Centered 3-Prong GoPro Mount Ears at X = -6.2, 0.0, +6.2mm, Y = -19.0mm, Z = 17.5mm:
+                double dyE = Math.Abs(y + 19.0);
+                double dEars = 1e9;
+                double[] earXs = new double[] { -6.2, 0.0, 6.2 };
+                for (int i = 0; i < earXs.Length; i++)
+                {
+                    double ex = Math.Abs(x - earXs[i]) - 1.50;
+                    double rPivot = Math.Sqrt(dyE * dyE + (z - 17.5) * (z - 17.5)) - 7.5;
+                    double dStem = Math.Max(dyE - 7.5, Math.Max(5.0 - z, z - 17.5));
+                    double dEar = Math.Max(ex, Math.Min(rPivot, dStem));
+                    if (dEar < dEars) dEars = dEar;
+                }
+
+                // Reinforced M5 Nyloc Capture Housing on outer side of right prong (X in [6.5..14.8], Ø17.2mm rounded):
+                double rNutBoss = Math.Sqrt(dyE * dyE + (z - 17.5) * (z - 17.5)) - 8.6;
+                double dNutStem = Math.Max(dyE - 8.6, Math.Max(5.0 - z, z - 17.5));
+                double dNutHousing = Math.Max(Math.Max(6.5 - x, x - 14.8), Math.Min(rNutBoss, dNutStem));
+
+                double body = SdfMesher.SmoothMin(dBase, SdfMesher.SmoothMin(dEars, dNutHousing, 0.6), 0.8);
+
+                double cut = 1e9;
+                // A) Standard M5 Thumbscrew Bore (Ø5.2mm -> r=2.60mm) straight through all 3 ears & outer nut end-cap:
+                double rGoPro = Math.Sqrt(dyE * dyE + (z - 17.5) * (z - 17.5));
+                cut = Math.Min(cut, Math.Max(rGoPro - 2.60, Math.Max(-9.0 - x, x - 16.0)));
+
+                // B) ZERO-SPIN POINT-DOWN VERTICAL-FLATS M5 Nyloc Capture Pocket (7.98mm across flats x 5.05mm thick):
+                double dz = z - 17.5;
+                double dPointDownHex2D = Math.Max(
+                    Math.Max(dyE - 3.99, dz - 4.75),
+                    dyE * 0.5 - dz * 0.8660254 - 3.99);
+                double dM5NutPocket = Math.Max(dPointDownHex2D, Math.Max(7.70 - x, x - 12.75));
+                cut = Math.Min(cut, dM5NutPocket);
+
+                // C) 4x M4 Mounting Bores + Top Crisp 6.90mm Zero-Spin M4 Nyloc Pockets at (+-7.5, +-7.5) (2.0mm solid floor!)
+                double dxM = ax - 7.5;
+                double dyM = ay - 7.5;
+                double rM = Math.Sqrt(dxM * dxM + dyM * dyM);
+                double dHexM4 = Math.Max(SdfMesher.Hexagon2D(dxM, dyM, 6.90), 2.0 - z);
+                cut = Math.Min(cut, Math.Min(rM - 2.10, dHexM4));
+
+                return Math.Max(body, -cut);
+            };
+
+            return SdfMesher.ExtractMesh("06i_Leatt55_GoPro_3Prong_Centered_PauseEmbed_M5_72D", sdf,
+                new Vec3(-16.0, -31.0, -0.3), new Vec3(18.0, 16.0, 27.0), step);
         }
     }
 }
