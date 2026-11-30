@@ -3371,5 +3371,56 @@ namespace DjiNeo2OrbeaMounts
             return SdfMesher.ExtractMesh("06j_Leatt55_GoPro_3Prong_Offset_M4Jam_72D", sdf,
                 new Vec3(-16.0, -16.0, -0.3), new Vec3(33.5, 16.0, 26.0), step);
         }
+
+        // =========================================================================
+        // 06k: RIGID 4x M4 -> 2-PRONG GOPRO BACK-MOUNT CARRIER PLATE (72D TPU OR PETG!)
+        //   - Bolts flush to the back of 01k V3's 4x M4 holes (between the curved locking arms for tail-up,
+        //     or front holes for nose-up) and mates directly with 06i (centered 3-prong adapter, flipped hinge-up)!
+        //   - Moves the Neo 2 ~50-60mm higher on the chestplate (right over the barbs, zero downward cantilever!)
+        //     and puts the locking hooks right at the top in plain view of the rider.
+        //   - 30 x 30 x 7.0mm stiff baseplate with 4x bottom-recessed 6.90mm zero-spin M4 Nyloc pockets
+        //     (Z = 0..4.8mm, 2.2mm solid wall) so M4 Nylocs stay trapped flush against 01k and never interfere
+        //     with the centered 2 GoPro prongs (X = +-3.1mm, 3.0mm thick, 3.2mm center slot, Ø4.3mm M4 bore)!
+        //   - ZERO supports, ZERO pauses!
+        // =========================================================================
+        public static MeshData BuildLeatt55Cradle2ProngBackPlate(double step = 0.24)
+        {
+            Func<double, double, double, double> sdf = (x, y, z) =>
+            {
+                double ax = Math.Abs(x);
+                double ay = Math.Abs(y);
+
+                // 1) Stiff 7.0mm-thick Symmetric Base Plate: 30.0 x 30.0 x 7.0mm (X,Y in [-15..+15], Z in [0..7.0])
+                double dBase = SdfMesher.StealthBlock3D(x, y, z - 3.5, 15.0, 15.0, 3.5, 4.0, 0.8);
+
+                // 2) Centered 2-Prong GoPro Mating Ears at X = -3.1 & +3.1mm (3.0mm thick -> 3.2mm center slot),
+                //    pivot at (Y = 0.0, Z = 18.5mm -> 11.5mm standoff above Z=7.0mm baseplate for full 180-deg tilt!)
+                double ex = Math.Abs(ax - 3.10) - 1.50;
+                double rPivot = Math.Sqrt(y * y + (z - 18.5) * (z - 18.5)) - 7.5;
+                double dStem = Math.Max(ay - 7.5, Math.Max(6.0 - z, z - 18.5));
+                double dEars = Math.Max(ex, Math.Min(rPivot, dStem));
+
+                double body = SdfMesher.SmoothMin(dBase, dEars, 0.8);
+
+                double cut = 1e9;
+                // A) Snug M4 Hinge Bore (Ø4.3mm -> r=2.15mm) through both ears along X at (Y = 0, Z = 18.5), matching 06i!
+                double rGoPro = Math.Sqrt(y * y + (z - 18.5) * (z - 18.5));
+                cut = Math.Min(cut, Math.Max(rGoPro - 2.15, ax - 7.0));
+
+                // B) 4x M4 Through-Bores (Ø4.3mm) + Underside Crisp 6.90mm Zero-Spin M4 Nyloc Pockets (Z = 0..4.8mm):
+                //    Drop 4x M4 Nylocs into the underside before bolting to 01k -> trapped flush, zero wrench needed,
+                //    and zero interference with the centered GoPro prongs on top!
+                double dxM = ax - 7.5;
+                double dyM = ay - 7.5;
+                double rM = Math.Sqrt(dxM * dxM + dyM * dyM);
+                double dHexM4 = Math.Max(SdfMesher.Hexagon2D(dxM, dyM, 6.90), z - 4.8);
+                cut = Math.Min(cut, Math.Min(rM - 2.15, dHexM4));
+
+                return Math.Max(body, -cut);
+            };
+
+            return SdfMesher.ExtractMesh("06k_Leatt55_Cradle_2Prong_BackPlate_72D_Or_PETG", sdf,
+                new Vec3(-16.0, -16.0, -0.3), new Vec3(16.0, 16.0, 27.0), step);
+        }
     }
 }
