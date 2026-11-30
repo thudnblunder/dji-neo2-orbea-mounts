@@ -2232,6 +2232,110 @@ namespace DjiNeo2OrbeaMounts
         }
 
         // =========================================================================
+        // 01m: CHEST-MOUNT DEEP-HOOK CRADLE — SOLID BOTTOM, TAIL-MOUNT ONLY (MATCHES 06l!)
+        //   - Clean, simplified matching partner for 06l (leaves 01k & 01l 100% untouched!):
+        //     * Completely solid flat 5.55mm bottom deck from nose to tail (no front holes, no vents, no floor steps).
+        //     * Rear 4x M4 bolt square ONLY (X = +50.0 +- 7.5, Y = +-7.5) w/ Ø9.6mm top-access counterbores
+        //       (1.80mm floor, flush below belly) — bolts straight onto 06l for low-profile tail-up mounting!
+        //     * Clean trimmed flush nose (no prongs, no bumper slab, no strap loops) + 1.25cm over-battery hooks.
+        // =========================================================================
+        public static MeshData BuildCradleChestDeepHookSolidTailMount(
+            string name,
+            MeshData refCradleShell,
+            double step = 0.36)
+        {
+            Vec3 minB, maxB;
+            refCradleShell.GetBounds(out minB, out maxB);
+            if (-75.0 < minB.X) minB.X = -75.0;
+            if (75.0 > maxB.X) maxB.X = 75.0;
+            if (-23.0 < minB.Y) minB.Y = -23.0;
+            if (23.0 > maxB.Y) maxB.Y = 23.0;
+
+            double ox = minB.X - 2.0 * step;
+            double oy = minB.Y - 2.0 * step;
+            double oz = Math.Floor((minB.Z - step) / step) * step - 0.5 * step;
+
+            int nx = (int)Math.Ceiling((maxB.X + 2.0 * step - ox) / step) + 2;
+            int ny = (int)Math.Ceiling((maxB.Y + 2.0 * step - oy) / step) + 2;
+            int nz = (int)Math.Ceiling((maxB.Z + 2.0 * step - oz) / step) + 2;
+
+            float[,,] grid = SdfMesher.ComputeMeshSignedDistanceGrid(refCradleShell, ox, oy, oz, nx, ny, nz, step);
+
+            for (int ix = 0; ix <= nx; ix++)
+            {
+                double x = ox + ix * step;
+                for (int iy = 0; iy <= ny; iy++)
+                {
+                    double y = oy + iy * step;
+                    double ay = Math.Abs(y);
+                    for (int iz = 0; iz <= nz; iz++)
+                    {
+                        double z = oz + iz * step;
+                        float d = grid[ix, iy, iz];
+
+                        // 1) Plug circular rear-arm side holes and smoothly taper rear locking arms
+                        if (x >= 46.5 && x <= 59.5 && ay >= 16.2 && z >= 0.0 && z <= 12.5)
+                        {
+                            float dPlug = (float)RearArmBaseHolePlugSdf(x, y, z);
+                            if (dPlug < d) d = dPlug;
+                        }
+                        if (x >= 43.0 && ay >= 18.0)
+                        {
+                            float dTrim = -(float)RearFlexClipReinforcedTrimSdf(x, y, z);
+                            if (dTrim > d) d = dTrim;
+                        }
+
+                        // 1b) Deep 1.25cm (12.5mm) horizontal inward over-battery locking hooks
+                        if (x >= 57.0 && x <= 68.0 && ay >= 4.0 && ay <= 20.5 && z >= 37.5 && z <= 43.5)
+                        {
+                            double dDeepHook = SdfMesher.RoundedBox3D(x - 62.25, ay - 12.10, z - 40.55, 3.75, 7.10, 1.75, 0.90);
+                            double dLeadIn = ((6.6 - ay) + (39.9 - z)) * 0.70710678;
+                            dDeepHook = Math.Max(dDeepHook, dLeadIn);
+                            d = (float)SdfMesher.SmoothMin(d, dDeepHook, 0.8);
+                        }
+
+                        // 2) Clean trimmed flush nose (self-supporting 29.4-deg chin, no bumper slab, no prongs)
+                        if (x <= -46.0 && z >= -0.5 && z <= 17.5)
+                        {
+                            float dChin = (float)NoseChin30DegFillSdf(x, y, z);
+                            if (dChin < d) d = dChin;
+                        }
+
+                        // 3) Simplified, completely solid flat 5.55mm bottom deck (all vents, holes, and steps closed!)
+                        if (x >= -51.5 && x <= 68.0 && ay <= 17.5 && z >= -0.5 && z <= 6.2)
+                        {
+                            double dSolidBottom = SdfMesher.RoundedBox3D(x - 8.25, y, z - 2.775, 58.25, 16.5, 2.775, 1.0);
+                            if ((float)dSolidBottom < d) d = (float)dSolidBottom;
+                        }
+
+                        // 4) Twin Deep Longitudinal Stiffening Side-Keels
+                        if (x >= -51.0 && x <= 67.0 && ay >= 11.2 && ay <= 17.5 && z >= -0.5 && z <= 6.8)
+                        {
+                            double dKeel = SdfMesher.RoundedBox3D(x - 8.0, ay - 14.4, z - 3.1, 58.0, 2.4, 3.1, 1.0);
+                            if ((float)dKeel < d) d = (float)dKeel;
+                        }
+
+                        // 5) Rear 4x M4 Mount Bores + Top-Access Ø9.6mm Counterbores ONLY (X = +50.0, Y = 0) -> Matches 06l!
+                        if (x >= 36.5 && x <= 63.5 && ay <= 13.5 && z <= 6.5)
+                        {
+                            double dxM = Math.Abs(x - 50.00) - 7.50;
+                            double dyM = ay - 7.50;
+                            double rM = Math.Sqrt(dxM * dxM + dyM * dyM);
+                            double dBoltCut = Math.Min(rM - 2.15, Math.Max(rM - 4.80, 1.80 - z));
+                            if ((float)(-dBoltCut) > d) d = (float)(-dBoltCut);
+                        }
+
+                        grid[ix, iy, iz] = d;
+                    }
+                }
+            }
+
+            var result = SdfMesher.ExtractFromGrid(name, grid, ox, oy, oz, step, null);
+            result.SnapBottomToZero();
+            return result;
+        }
+
+        // =========================================================================
         // 05c: RIGID BACKBONE SPINE PLATE FOR 01h HYBRID 90A EXO-CRADLE
         //   - Print in Elegoo 72D TPU or PETG (flat on bed, ~10 min, ZERO supports!)
         //   - 113.2 x 23.6 x 3.50 mm (snaps flush into 01h's underside recess!)
