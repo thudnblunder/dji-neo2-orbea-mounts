@@ -3422,5 +3422,56 @@ namespace DjiNeo2OrbeaMounts
             return SdfMesher.ExtractMesh("06k_Leatt55_Cradle_2Prong_BackPlate_72D_Or_PETG", sdf,
                 new Vec3(-16.0, -16.0, -0.3), new Vec3(16.0, 16.0, 27.0), step);
         }
+
+        // =========================================================================
+        // 06l: LOW-PROFILE FLUSH TOP-EDGE 2-PRONG CARRIER PLATE FOR 01k V3 (TAIL-UP, 72D TPU OR PETG!)
+        //   - Ultra-tight Z-standoff sibling of 06k (06k left untouched!):
+        //     * Bolts flat behind 01k V3's rear 4x M4 square (tail-up!) with the 2 GoPro ears extending
+        //       flush off the top (+Y) tail edge (Z = 0..15.0mm, pivot at Y = +33.5, Z = 7.5mm, Ø4.3mm M4 bore).
+        //     * Drops the back-of-cradle standoff from 36.0mm (06k) down to ONLY 16.5mm off 06h,
+        //       keeping the Neo 2 tucked BEHIND the Action 5 Pro lens (~61.5mm vs ~65-70mm) -> ZERO FOV risk!
+        //     * 30.0 x 41.0 x 6.5mm stiff plate with 4x top-open 6.90mm zero-spin M4 Nyloc pockets
+        //       (Z = 2.0..6.5mm, 2.0mm solid floor) — zero bridges, zero supports, zero pauses!
+        //     * Upper ear stem starts at Y = +24.5mm (> 01k tail tip at Y = +23.15mm) for 1.35mm clean clearance!
+        // =========================================================================
+        public static MeshData BuildLeatt55CradleTopEdge2ProngCarrier(double step = 0.24)
+        {
+            Func<double, double, double, double> sdf = (x, y, z) =>
+            {
+                double ax = Math.Abs(x);
+                double ay = Math.Abs(y);
+
+                // 1) Stiff 6.5mm-thick Carrier Plate: X in [-15.0..+15.0], Y in [-15.0..+26.0], Z in [0.0..6.5]
+                double dBase = SdfMesher.StealthBlock3D(x, y - 5.5, z - 3.25, 15.0, 20.5, 3.25, 3.5, 0.8);
+
+                // 2) Flush Top-Edge Centered 2-Prong GoPro Mating Ears (X = -3.1 & +3.1mm, 3.0mm thick, 3.2mm center slot):
+                //    Pivot at (Y = +33.5mm, Z = 7.5mm), Ø15.0mm rounded tips, flat on build plate Z = 0..15.0mm!
+                //    Stem starts at Y = +24.5mm (clears 01k V3's tail tip at Y = +23.15mm by 1.35mm!)
+                double ex = Math.Abs(ax - 3.10) - 1.50;
+                double rPivot = Math.Sqrt((y - 33.5) * (y - 33.5) + (z - 7.5) * (z - 7.5)) - 7.5;
+                double dStem = Math.Max(Math.Max(24.5 - y, y - 33.5), Math.Max(0.0 - z, z - 15.0));
+                double dEars = Math.Max(ex, Math.Min(rPivot, dStem));
+
+                double body = Math.Max(SdfMesher.SmoothMin(dBase, dEars, 0.8), 0.0 - z);
+
+                double cut = 1e9;
+                // A) Snug M4 Hinge Bore (Ø4.3mm -> r=2.15mm) through both ears along X at (Y = +33.5, Z = 7.5), matching 06i!
+                double rGoPro = Math.Sqrt((y - 33.5) * (y - 33.5) + (z - 7.5) * (z - 7.5));
+                cut = Math.Min(cut, Math.Max(rGoPro - 2.15, ax - 7.0));
+
+                // B) 4x M4 Through-Bores (Ø4.3mm) + Top-Open Crisp 6.90mm Zero-Spin M4 Nyloc Pockets at (+-7.5, +-7.5):
+                //    2.0mm solid floor on Z=0 chest-facing side; 4.5mm deep pockets open upward on Z=6.5 cradle-facing side!
+                double dxM = ax - 7.5;
+                double dyM = ay - 7.5;
+                double rM = Math.Sqrt(dxM * dxM + dyM * dyM);
+                double dHexM4 = Math.Max(SdfMesher.Hexagon2D(dxM, dyM, 6.90), 2.0 - z);
+                cut = Math.Min(cut, Math.Min(rM - 2.15, dHexM4));
+
+                return Math.Max(body, -cut);
+            };
+
+            return SdfMesher.ExtractMesh("06l_Leatt55_Cradle_TopEdge_2Prong_Carrier_72D_Or_PETG", sdf,
+                new Vec3(-16.0, -16.0, -0.3), new Vec3(16.0, 42.5, 16.5), step);
+        }
     }
 }
