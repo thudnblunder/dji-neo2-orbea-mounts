@@ -3185,11 +3185,11 @@ namespace DjiNeo2OrbeaMounts
                 double dUpperY = Capsule2D(ax, y, 10.5, 11.0, 28.5, 46.8, 9.6);
                 double dLowerY = Capsule2D(ax, y, 7.5, 0.0, 14.5, -41.5, 9.2);
                 double dLowerExt = Capsule2D(ax, y, 14.5, -41.5, 11.5, -65.0, 9.2);
-                double dRow1Bridge = SdfMesher.Box2D(x, y + 18.0, 12.5, 10.5, 3.0);
+                double dSpineFill = SdfMesher.Box2D(x, y + 36.0, 14.5, 29.0, 3.0);
                 double dCenterHub = SdfMesher.Box2D(x, y - 8.0, 24.0, 16.5, 6.0);
                 double dLowerHub = SdfMesher.Box2D(x, y + 65.0, 21.0, 15.5, 5.5);
 
-                double dTruss = Math.Min(dUpperY, Math.Min(dLowerY, Math.Min(dLowerExt, dRow1Bridge)));
+                double dTruss = Math.Min(dUpperY, Math.Min(dLowerY, Math.Min(dLowerExt, dSpineFill)));
                 double dHubs = Math.Min(dCenterHub, dLowerHub);
                 double dPlate2D = SdfMesher.SmoothMin(dTruss, dHubs, 5.0);
                 double dPlate = Math.Max(dPlate2D, Math.Max(0.0 - z, z - 5.5));
