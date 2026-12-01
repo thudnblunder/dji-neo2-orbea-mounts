@@ -3563,12 +3563,13 @@ namespace DjiNeo2OrbeaMounts
                 double rGoPro = Math.Sqrt((y - 33.5) * (y - 33.5) + (z - 7.5) * (z - 7.5));
                 cut = Math.Min(cut, Math.Max(rGoPro - 2.15, ax - 7.0));
 
-                // B) 4x M4 Through-Bores (Ø4.3mm) + Top-Open Crisp 6.90mm Zero-Spin M4 Nyloc Pockets at (+-7.5, +-7.5):
-                //    2.0mm solid floor on Z=0 chest-facing side; 4.5mm deep pockets open upward on Z=6.5 cradle-facing side!
+                // B) 4x M4 Through-Bores (Ø4.3mm) + Underside Crisp 6.90mm Zero-Spin M4 Nyloc Pockets at (+-7.5, +-7.5):
+                //    Pockets on Z=0..4.5mm (4.5mm deep, 2.0mm solid flange at Z=4.5..6.5mm) — OPPOSITE side from where
+                //    the GoPro prongs rise above the plate (Z=6.5..15.0mm), so screws from inside the cradle pull nuts in cleanly!
                 double dxM = ax - 7.5;
                 double dyM = ay - 7.5;
                 double rM = Math.Sqrt(dxM * dxM + dyM * dyM);
-                double dHexM4 = Math.Max(SdfMesher.Hexagon2D(dxM, dyM, 6.90), 2.0 - z);
+                double dHexM4 = Math.Max(SdfMesher.Hexagon2D(dxM, dyM, 6.90), z - 4.5);
                 cut = Math.Min(cut, Math.Min(rM - 2.15, dHexM4));
 
                 return Math.Max(body, -cut);
