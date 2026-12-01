@@ -3550,13 +3550,13 @@ namespace DjiNeo2OrbeaMounts
 
                 // 2) Flush Top-Edge Centered 2-Prong GoPro Mating Ears (X = -3.1 & +3.1mm, 3.0mm thick, 3.2mm center slot):
                 //    Pivot at (Y = +33.5mm, Z = 7.5mm), Ø15.0mm rounded tips, flat on build plate Z = 0..15.0mm!
-                //    Stem starts at Y = +24.5mm (clears 01k V3's tail tip at Y = +23.15mm by 1.35mm!)
+                //    Beefed-up 1.6mm SmoothMin root fillet (stem starts at Y=+24.7mm -> clears 01m tail @ +23.15mm & 06i ears @ +26.0mm!)
                 double ex = Math.Abs(ax - 3.10) - 1.50;
                 double rPivot = Math.Sqrt((y - 33.5) * (y - 33.5) + (z - 7.5) * (z - 7.5)) - 7.5;
-                double dStem = Math.Max(Math.Max(24.5 - y, y - 33.5), Math.Max(0.0 - z, z - 15.0));
+                double dStem = Math.Max(Math.Max(24.7 - y, y - 33.5), Math.Max(0.0 - z, z - 15.0));
                 double dEars = Math.Max(ex, Math.Min(rPivot, dStem));
 
-                double body = Math.Max(SdfMesher.SmoothMin(dBase, dEars, 0.8), 0.0 - z);
+                double body = Math.Max(SdfMesher.SmoothMin(dBase, dEars, 1.6), 0.0 - z);
 
                 double cut = 1e9;
                 // A) Snug M4 Hinge Bore (Ø4.3mm -> r=2.15mm) through both ears along X at (Y = +33.5, Z = 7.5), matching 06i!
