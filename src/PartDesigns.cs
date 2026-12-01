@@ -3326,8 +3326,8 @@ namespace DjiNeo2OrbeaMounts
                     Math.Abs(hu) - 10.0);
                 dPlateAndHooks = Math.Max(dPlateAndHooks, -dZipSlot);
 
-                // 3) 4x Barbed Triangular Plugs (Row 1 @ +-7.1, -24.4; Row 2 @ +-14.5, -41.2; 5.5mm shaft above Z=5.5):
-                double dT1 = barbedTriPlugStiffSdf(ax, y, z, 7.1, -24.4);
+                // 3) 4x Barbed Triangular Plugs (Row 1 moved -2mm down to +-7.1, -26.4; Row 2 unchanged @ +-14.5, -41.2; 5.5mm shaft above Z=5.5):
+                double dT1 = barbedTriPlugStiffSdf(ax, y, z, 7.1, -26.4);
                 double dT2 = barbedTriPlugStiffSdf(ax, y, z, 14.5, -41.2);
                 double dTris = Math.Min(dT1, dT2);
 
