@@ -3549,18 +3549,18 @@ namespace DjiNeo2OrbeaMounts
                 double dBase = SdfMesher.StealthBlock3D(x, y - 5.5, z - 3.25, 15.0, 20.5, 3.25, 3.5, 0.8);
 
                 // 2) Flush Top-Edge Centered 2-Prong GoPro Mating Ears (X = -3.1 & +3.1mm, 3.0mm thick, 3.2mm center slot):
-                //    Pivot at (Y = +33.5mm, Z = 7.5mm), Ø15.0mm rounded tips, flat on build plate Z = 0..15.0mm!
-                //    Beefed-up 1.6mm SmoothMin root fillet (stem starts at Y=+24.7mm -> clears 01m tail @ +23.15mm & 06i ears @ +26.0mm!)
+                //    Pivot at (Y = +37.5mm, Z = 7.5mm -> full 11.5mm standoff from plate edge @ Y=+26.0mm so 06o's Ø16.0mm
+                //    M5 nut boss & ears clear both the plate edge and the 1.6mm root fillet cleanly across full 180-deg swing!)
                 double ex = Math.Abs(ax - 3.10) - 1.50;
-                double rPivot = Math.Sqrt((y - 33.5) * (y - 33.5) + (z - 7.5) * (z - 7.5)) - 7.5;
-                double dStem = Math.Max(Math.Max(24.7 - y, y - 33.5), Math.Max(0.0 - z, z - 15.0));
+                double rPivot = Math.Sqrt((y - 37.5) * (y - 37.5) + (z - 7.5) * (z - 7.5)) - 7.5;
+                double dStem = Math.Max(Math.Max(24.7 - y, y - 37.5), Math.Max(0.0 - z, z - 15.0));
                 double dEars = Math.Max(ex, Math.Min(rPivot, dStem));
 
                 double body = Math.Max(SdfMesher.SmoothMin(dBase, dEars, 1.6), 0.0 - z);
 
                 double cut = 1e9;
-                // A) Standard M5 GoPro Hinge Bore (Ø5.2mm -> r=2.60mm) through both ears along X at (Y = +33.5, Z = 7.5), matching 06o!
-                double rGoPro = Math.Sqrt((y - 33.5) * (y - 33.5) + (z - 7.5) * (z - 7.5));
+                // A) Standard M5 GoPro Hinge Bore (Ø5.2mm -> r=2.60mm) through both ears along X at (Y = +37.5, Z = 7.5), matching 06o!
+                double rGoPro = Math.Sqrt((y - 37.5) * (y - 37.5) + (z - 7.5) * (z - 7.5));
                 cut = Math.Min(cut, Math.Max(rGoPro - 2.60, ax - 7.0));
 
                 // B) 4x M4 Through-Bores (Ø4.3mm) + Underside Crisp 6.90mm Zero-Spin M4 Nyloc Pockets at (+-7.5, +-7.5):
@@ -3576,7 +3576,7 @@ namespace DjiNeo2OrbeaMounts
             };
 
             return SdfMesher.ExtractMesh("06l_Leatt55_Cradle_TopEdge_2Prong_Carrier_72D_Or_PETG", sdf,
-                new Vec3(-16.0, -16.0, -0.3), new Vec3(16.0, 42.5, 16.5), step);
+                new Vec3(-16.0, -16.0, -0.3), new Vec3(16.0, 46.5, 16.5), step);
         }
 
         // =========================================================================
