@@ -1,33 +1,125 @@
 <div align="center">
 
-# DJI Neo 2 (w/ Transceiver) × 2027 Orbea Wild LT M-Team
-### Orbea Stealth Cockpit Mount Suite: Out-Front Number-Plate Fairing, Over-Stem OC Bridge & 360° TPU Lens Armor
+# DJI Neo 2 (w/ Transceiver) × DJI Action 5 Pro × Orbea Wild LT & Leatt 5.5 Pro
+### Leatt 5.5 Pro Dual Chest Mount Kit + Orbea Stealth Cockpit Mount Suite (Banana Spring Isolator & Spiral Gimbal Cushion)
 
 ![Drone](https://img.shields.io/badge/Drone-DJI_Neo_2_+_Transceiver-0070d1?style=for-the-badge)
+![ActionCam](https://img.shields.io/badge/Action_Cam-DJI_Osmo_Action_5_Pro-1f2937?style=for-the-badge)
 ![Bike](https://img.shields.io/badge/Bike-2027_Orbea_Wild_LT_M--Team_(Size_L)-ff6600?style=for-the-badge)
-![Printer](https://img.shields.io/badge/Printer-Bambu_Lab_P2S_(0.4mm_HF_TC)-00ae42?style=for-the-badge)
-![Materials](https://img.shields.io/badge/Filaments-Easy--PA_%7C_72D_TPU_%7C_90A_TPU_%7C_PETG-9b59b6?style=for-the-badge)
-![Optics](https://img.shields.io/badge/Protection-360°_Lens_&_Gimbal_Shielded-2ecc71?style=for-the-badge)
+![Chest](https://img.shields.io/badge/Chest_Protector-Leatt_5.5_Pro-e11d48?style=for-the-badge)
+![Printer](https://img.shields.io/badge/Printer-Bambu_Lab_P2S_(0.4mm_%26_0.6mm_HF_TC)-00ae42?style=for-the-badge)
+![Materials](https://img.shields.io/badge/Filaments-95A/90A_TPU_%7C_72D_TPU_%7C_PETG_%7C_Easy--PA-9b59b6?style=for-the-badge)
 
 <br/>
 
 ![Hero Banner Showcase](renders/00_Hero_Banner_Showcase.png)
 
 <p align="center">
-  <b>Two dedicated 100% knee-free cockpit mounting systems</b> sculpted in the angular stealth design language of the <b>2027 Orbea Wild LT M-Team (Size Large)</b>:<br/>
-  <b>(1) Out-Front "Stealth Fairing" Number-Plate Mount</b> (<code>64°</code> Head-Tube Rake + Armored Chin Roost Fender) &nbsp;|&nbsp;
-  <b>(2) "Stealth OC" Over-Stem Bridge Mount</b> (Forward Roost Prow + Recessed Shear Isolator) &nbsp;|&nbsp;
-  <b>(3) 360° 90A TPU Lens, LiDAR & Gimbal Armor</b>
+  <b>Complete MTB / eMTB mounting ecosystem for the DJI Neo 2 + DJI Osmo Action 5 Pro:</b><br/>
+  <b>(1) Leatt 5.5 Pro Dual Chest Mount Kit</b> (No-Drill 95A Baseplate + Rigid Dual-GoPro Bridge + Tail-Up Deep-Hook Cradle) &nbsp;|&nbsp;
+  <b>(2) Orbea Wild LT Stealth Handlebar Mounts</b> (Out-Front Number-Plate & Over-Stem OC Bridge + Banana Spring Shear Isolator & Spiral Gimbal Cushion)
 </p>
 
-[Quick Download (.3MF Plates)](#-one-click-bambu-studio-build-plates-3mf) •
-[360° Lens & Vibration Engineering](#-360-lens-protection--multi-durometer-vibration-damping) •
+[Leatt 5.5 Pro Chest Kit](#-leatt-55-pro-dual-chest-mount-kit-action-5-pro--dji-neo-2) •
+[Handlebar Spring & Cushion Upgrades](#-handlebar-mount-upgrades-banana-spring-isolator--spiral-gimbal-cushion) •
+[Cockpit .3MF Plates](#-one-click-bambu-studio-build-plates-3mf) •
+[0.6mm HF TC Profiles](#-bambu-studio-06mm-hf-tc-print-profiles) •
 [Visual Gallery](#-3d-assembly--component-gallery) •
-[STL Catalog](#-individual-stl-part-catalog) •
-[Graded-Durometer Print Matrix](#-bambu-lab-p2s-04mm-hf-tc-graded-durometer-slicer-matrix) •
-[Hardware BOM & Assembly](#-hardware-bill-of-materials--assembly-guide)
+[STL Catalog](#-individual-stl-part-catalog)
 
 </div>
+
+---
+
+## 🦺 Leatt 5.5 Pro Dual Chest Mount Kit (Action 5 Pro + DJI Neo 2)
+
+A **no-drill, front-serviceable dual chest mount** for the **Leatt 5.5 Pro Chest Protector** that carries **both a DJI Osmo Action 5 Pro** (`+19.0 mm` lens-centered) and a **DJI Neo 2** (tail-up, quick-access `12.5 mm` deep-hook cradle) while stopping cleanly above the raised white `"LEATT"` logo badge and keeping the drone tucked behind the Action 5 Pro's 155° FOV.
+
+<p align="center">
+  <img src="renders/46_MakerWorld_Leatt55_DualMount_Complete_Kit.png" alt="Leatt 5.5 Pro Dual Chest Mount Complete Kit" width="100%"/>
+</p>
+
+| Part | Recommended Filament | Key Features | Download (.3mf) |
+| :--- | :--- | :--- | :---: |
+| **`06n` V3 — Shortened Captive-Nyloc Baseplate** | `Sunlu 95A TPU` *(5 walls, 80–100%)* | Stops cleanly above the raised `"LEATT"` badge; slimmed sloped pointed-wedge J-hooks (zero knife trimming in 95A!) + zip-tie tunnels + 4× lower barbs + **5× back-captive M4 Nyloc pockets** (unscrew carrier from front without removing baseplate!). | [**Plate 6n (.3mf)**](3mf/Plate6n_Leatt55_Short_CaptiveNyloc_Baseplate_95A_06Nozzle.3mf) |
+| **`06o` — Dual-GoPro Bridge Carrier (M5 Hardware)** | `PETG` or `Elegoo 72D TPU` | One-piece `6.0 mm` rigid spine eliminating camera roll flex: `+19.0 mm` offset Action 5 Pro prongs + centered Neo 2 prongs, **open-face `7.85 mm` pull-in M5 hex jam pockets** (`Ø5.2 mm` bores), and 5× round `Ø9.8 mm` M4 washer/screw counterbores. Zero supports! | [**Plate 6o (.3mf)**](3mf/Plate6o_Leatt55_DualGoPro_Bridge_Carrier_M5Jam_72D_Or_PETG.3mf) |
+| **`06m` — Dual-GoPro Bridge Carrier (M4 Hardware)** | `PETG` or `Elegoo 72D TPU` | Identical one-piece rigid bridge sized for **M4 hinge bolts** (`Ø4.3 mm` bores + open-face `6.85 mm` pull-in M4 hex jam pockets). Zero supports! | [**Plate 6m (.3mf)**](3mf/Plate6m_Leatt55_DualGoPro_Bridge_Carrier_M4Jam_72D_Or_PETG.3mf) |
+| **`06l` V4 — Low-Profile Top-Edge 2-Prong Carrier** | `PETG` or `Elegoo 72D TPU` | Bolts flush behind `01m` (tail-up, `16.5 mm` standoff — keeps drone behind Action 5 lens!), reinforced `1.6 mm` prong root fillets, standard **`Ø5.2 mm` (M5) GoPro bore**, and 4× back M4 Nyloc pockets. Zero supports! | [**Plate 6l (.3mf)**](3mf/Plate6l_Leatt55_Cradle_TopEdge_2Prong_Carrier_72D_Or_PETG.3mf) |
+| **`01m` — Solid-Bottom Deep-Hook Chest Cradle** | `95A` / `90A` / `72D TPU` | `12.5 mm` horizontal over-battery locking hooks, simplified solid flat `5.55 mm` bottom, clean trimmed flush nose, rear `4× M4` mount matching `06l`. Print flat w/ **Tree (auto) supports on build plate only**. | [**Plate 4k (.3mf)**](3mf/Plate4k_Cradle_Chest_DeepHook_SolidBottom_TailMount_72D_Or_90A.3mf) |
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <img src="renders/47_Leatt55_06n_V3_SlimJHook_Preview.png" alt="06n V3 - Shortened Captive-Nyloc Chest Baseplate" width="100%"/>
+      <br/>
+      <b><code>06n</code> V3 — Shortened 95A Baseplate w/ Sloped J-Hooks & 5× Captive M4 Nylocs</b>
+    </td>
+    <td width="50%" align="center">
+      <img src="renders/45_Leatt55_DualGoPro_Bridge_Carrier_M5_Preview.png" alt="06o - One-Piece Dual-GoPro Bridge Carrier (M5)" width="100%"/>
+      <br/>
+      <b><code>06o</code> — One-Piece Dual-GoPro Bridge (M5 GoPro Jam Pockets, M4 Base)</b>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <img src="renders/41_Leatt55_Cradle_TopEdge_2Prong_Carrier_Preview.png" alt="06l V4 - Low-Profile Top-Edge 2-Prong Carrier" width="100%"/>
+      <br/>
+      <b><code>06l</code> V4 — Flush Top-Edge 2-Prong Carrier (M5 Bore, 1.6mm Root Fillets)</b>
+    </td>
+    <td width="50%" align="center">
+      <img src="renders/42_Chest_DeepHook_SolidBottom_TailMount_Cradle_Preview.png" alt="01m - Solid-Bottom Deep-Hook Cradle" width="100%"/>
+      <br/>
+      <b><code>01m</code> — Solid-Bottom Tail-Mount Deep-Hook Cradle (Matches 06l)</b>
+    </td>
+  </tr>
+</table>
+
+---
+
+## 🌀 Handlebar Mount Upgrades: Banana Spring Isolator & Spiral Gimbal Cushion
+
+Upgraded vibration-isolation and impact-damping components for the **Orbea Wild LT handlebar mounts** (replaces the earlier solid `04a` puck & `04d` liner with true decoupled spring compliance):
+
+| Part | Recommended Filament | Key Features | Download (.3mf) |
+| :--- | :--- | :--- | :---: |
+| **`04g` V8 — Decoupled Banana-Spring Shear Isolator Puck** | `Sunlu 90A TPU` *(5 walls)* | True decoupled 4-loop curved "banana spring" suspension (`4.2 mm` stiffened loops, trimmed center block `z = 11.2..20.0 mm`) isolating the cradle from high-frequency MTB trail chatter while resisting bottom-out and twist. Zero supports! | [**Plate 3c (.3mf)**](3mf/Plate3c_90A_TPU_Decoupled_Shear_Isolator_Puck.3mf) |
+| **`04k` V2 — Full-Pocket Slim Spiral Gimbal Cushion** | `Sunlu 90A TPU` | Landscape-fit `34.4 × 24.4 × 4.2 mm` spiral spring cushion (`0.90 mm` ultra-soft long-sweep spirals + `3.4 mm` flat glue flange) sized to seat flush inside the cradle nose pocket without hard-loading the Neo 2's gimbal dampers. | [**Plate 3g (.3mf)**](3mf/Plate3g_90A_TPU_Spiral_Gimbal_Cushion_WideGlue.3mf) |
+| **`01h` / `01i` — 90A TPU Exo-Cradles + `05c` Rigid Spine** | `90A TPU` + `72D TPU`/`PETG` | Shock-absorbing 90A exo-cradles with `2× Ø8.6 mm` bridge-bolt access holes (for `04g` banana puck) + snap-in `05c` rigid backbone spine + `04h` nose-to-tail over-top retention strap. | [**Plate 4f**](3mf/Plate4f_Cradle_90A_TPU_ExoCradle_Hybrid.3mf) • [**Plate 4g**](3mf/Plate4g_Cradle_90A_TPU_ExoCradle_OnePiece.3mf) • [**Plate 5b**](3mf/Plate5b_Rigid_Backbone_Spine_72D_Or_PETG.3mf) • [**Plate 3d**](3mf/Plate3d_90A_TPU_NoseToTail_OverTop_Strap.3mf) |
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <img src="renders/19_TPU_Decoupled_Shear_Isolator_Puck_Preview.png" alt="04g - Decoupled Banana-Spring Shear Isolator Puck" width="100%"/>
+      <br/>
+      <b><code>04g</code> V8 — 90A TPU Decoupled 4-Loop Banana-Spring Isolator Puck</b>
+    </td>
+    <td width="50%" align="center">
+      <img src="renders/31_90A_TPU_Spiral_Gimbal_Cushion_WideGlue_Preview.png" alt="04k V2 - Full-Pocket Slim Spiral Gimbal Cushion" width="100%"/>
+      <br/>
+      <b><code>04k</code> V2 — Full-Pocket Slim 90A TPU Spiral Gimbal Cushion</b>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <img src="renders/22_90A_ExoCradles_Hybrid_And_OnePiece_Preview.png" alt="01h & 01i - 90A TPU Exo-Cradles" width="100%"/>
+      <br/>
+      <b><code>01h</code> & <code>01i</code> — 90A TPU Exo-Cradles (Hybrid Spine & One-Piece)</b>
+    </td>
+    <td width="50%" align="center">
+      <img src="renders/23_90A_NoseToTail_Strap_And_Rigid_Spine_Preview.png" alt="04h Strap & 05c Rigid Spine" width="100%"/>
+      <br/>
+      <b><code>04h</code> Nose-to-Tail Strap & <code>05c</code> Rigid Backbone Spine</b>
+    </td>
+  </tr>
+</table>
+
+---
+
+## ⚙️ Bambu Studio `0.6mm HF TC` Print Profiles
+
+Importable Bambu Lab P2S (`0.6 mm HF TC` nozzle) filament & process presets live in [`profiles/`](profiles/):
+- **Sunlu 90A / 95A TPU:** [`Sunlu_90A_TPU_0.6mm_HF_TC.json`](profiles/Sunlu_90A_TPU_0.6mm_HF_TC.json) + [`0.24mm_Sunlu_90A_TPU_0.6mm_HF_TC.json`](profiles/0.24mm_Sunlu_90A_TPU_0.6mm_HF_TC.json)
+- **Elegoo 72D TPU (AMS):** [`Elegoo_72D_TPU_0.6mm_HF_TC.json`](profiles/Elegoo_72D_TPU_0.6mm_HF_TC.json) + [`0.24mm_Elegoo_72D_TPU_0.6mm_HF_TC.json`](profiles/0.24mm_Elegoo_72D_TPU_0.6mm_HF_TC.json)
 
 ---
 
