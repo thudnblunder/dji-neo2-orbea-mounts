@@ -3760,5 +3760,89 @@ namespace DjiNeo2OrbeaMounts
             return SdfMesher.ExtractMesh("06m_Leatt55_DualGoPro_Bridge_Carrier_M4Jam_72D_Or_PETG", sdf,
                 new Vec3(-16.5, -57.5, -0.3), new Vec3(33.5, 24.5, 26.0), step);
         }
+
+        // =========================================================================
+        // 06o: ONE-PIECE RIGID DUAL-GOPRO BRIDGE CARRIER — M5 GOPRO HARDWARE (M4 BASE!)
+        //   - M5-hinge sibling of 06m (06m left 100% untouched!):
+        //     * Identical 5x M4 round washer/screw counterbores (Ø4.3mm bore + Ø9.8mm counterbore) for 06n.
+        //     * Both GoPro 3-prong mounts (upper +19mm Action 5 Pro @ Y=+8.0; lower centered Neo 2 @ Y=-47.5)
+        //       sized for standard M5 GoPro thumbscrews: Ø5.2mm bores + open-face 7.85mm tight pull-in M5 hex
+        //       jam pockets (4.2mm deep, Ø16.0mm outer boss, self-supporting 60-deg roof) — ZERO pauses, ZERO supports!
+        // =========================================================================
+        public static MeshData BuildLeatt55DualGoProBridgeCarrierM5(double step = 0.24)
+        {
+            Func<double, double, double, double> sdf = (x, y, z) =>
+            {
+                double ax = Math.Abs(x);
+
+                // 1) Stiff 6.0mm-thick L-shaped Dual-GoPro Bridge Plate (identical footprint to 06m):
+                double dUpperPlate = SdfMesher.StealthBlock3D(x - 8.5, y - 8.0, z - 3.0, 23.5, 15.0, 3.0, 4.0, 0.8);
+                double dSpinePlate = SdfMesher.StealthBlock3D(x, y + 16.5, z - 3.0, 15.0, 39.5, 3.0, 4.0, 0.8);
+                double dBase = SdfMesher.SmoothMin(dUpperPlate, dSpinePlate, 2.5);
+
+                // 2a) Upper Offset (+19.0mm) Action 5 Pro 3-Prong Ears @ Y = +8.0, Z = 17.5 + Ø16.0mm M5 Hex Jam Boss:
+                double dyU = Math.Abs(y - 8.0);
+                double dUpperEars = 1e9;
+                double[] upperEarXs = new double[] { 12.8, 19.0, 25.2 };
+                for (int i = 0; i < upperEarXs.Length; i++)
+                {
+                    double ex = Math.Abs(x - upperEarXs[i]) - 1.50;
+                    double rPivot = Math.Sqrt(dyU * dyU + (z - 17.5) * (z - 17.5)) - 7.5;
+                    double dStem = Math.Max(dyU - 7.5, Math.Max(5.0 - z, z - 17.5));
+                    double dEar = Math.Max(ex, Math.Min(rPivot, dStem));
+                    if (dEar < dUpperEars) dUpperEars = dEar;
+                }
+                double rUBoss = Math.Sqrt(dyU * dyU + (z - 17.5) * (z - 17.5)) - 8.0;
+                double dUBossStem = Math.Max(dyU - 8.0, Math.Max(5.0 - z, z - 17.5));
+                double dUpperNutBoss = Math.Max(Math.Max(25.5 - x, x - 30.9), Math.Min(rUBoss, dUBossStem));
+                double dUpperMount = Math.Min(dUpperEars, dUpperNutBoss);
+
+                // 2b) Lower Centered (X = 0.0) Neo 2 Cradle 3-Prong Ears @ Y = -47.5, Z = 17.5 + Ø16.0mm M5 Hex Jam Boss:
+                double dyL = Math.Abs(y + 47.5);
+                double dLowerEars = 1e9;
+                double[] lowerEarXs = new double[] { -6.2, 0.0, 6.2 };
+                for (int i = 0; i < lowerEarXs.Length; i++)
+                {
+                    double ex = Math.Abs(x - lowerEarXs[i]) - 1.50;
+                    double rPivot = Math.Sqrt(dyL * dyL + (z - 17.5) * (z - 17.5)) - 7.5;
+                    double dStem = Math.Max(dyL - 7.5, Math.Max(5.0 - z, z - 17.5));
+                    double dEar = Math.Max(ex, Math.Min(rPivot, dStem));
+                    if (dEar < dLowerEars) dLowerEars = dEar;
+                }
+                double rLBoss = Math.Sqrt(dyL * dyL + (z - 17.5) * (z - 17.5)) - 8.0;
+                double dLBossStem = Math.Max(dyL - 8.0, Math.Max(5.0 - z, z - 17.5));
+                double dLowerNutBoss = Math.Max(Math.Max(6.5 - x, x - 11.9), Math.Min(rLBoss, dLBossStem));
+                double dLowerMount = Math.Min(dLowerEars, dLowerNutBoss);
+
+                double body = Math.Max(SdfMesher.SmoothMin(dBase, Math.Min(dUpperMount, dLowerMount), 0.8), 0.0 - z);
+
+                double cut = 1e9;
+                // A1) Upper M5 GoPro Bore (Ø5.2mm -> r=2.60mm) + Open Pull-In 7.85mm M5 Hex Jam Pocket (X = 26.7..32.0):
+                double rGoProU = Math.Sqrt(dyU * dyU + (z - 17.5) * (z - 17.5));
+                cut = Math.Min(cut, Math.Max(rGoProU - 2.60, Math.Max(10.0 - x, x - 32.5)));
+                cut = Math.Min(cut, Math.Max(SdfMesher.Hexagon2D(dyU, z - 17.5, 7.85), 26.70 - x));
+
+                // A2) Lower M5 GoPro Bore (Ø5.2mm -> r=2.60mm) + Open Pull-In 7.85mm M5 Hex Jam Pocket (X = 7.7..13.0):
+                double rGoProL = Math.Sqrt(dyL * dyL + (z - 17.5) * (z - 17.5));
+                cut = Math.Min(cut, Math.Max(rGoProL - 2.60, Math.Max(-10.0 - x, x - 13.5)));
+                cut = Math.Min(cut, Math.Max(SdfMesher.Hexagon2D(dyL, z - 17.5, 7.85), 7.70 - x));
+
+                // B1) 4x Upper M4 Round Screw Bores (Ø4.3mm) + Round Washer/Head Counterbores (Ø9.8mm, Z = 2.5..6.5mm):
+                double dxM = ax - 7.5;
+                double dyM = Math.Abs(y - 8.0) - 7.5;
+                double rM = Math.Sqrt(dxM * dxM + dyM * dyM);
+                cut = Math.Min(cut, Math.Min(rM - 2.15, Math.Max(rM - 4.90, 2.5 - z)));
+
+                // B2) 1x Lower Centerline M4 Round Screw Bore (Ø4.3mm) + Round Washer/Head Counterbore (Ø9.8mm) @ (0.0, -33.5):
+                double dyC = y + 33.5;
+                double rC = Math.Sqrt(x * x + dyC * dyC);
+                cut = Math.Min(cut, Math.Min(rC - 2.15, Math.Max(rC - 4.90, 2.5 - z)));
+
+                return Math.Max(body, -cut);
+            };
+
+            return SdfMesher.ExtractMesh("06o_Leatt55_DualGoPro_Bridge_Carrier_M5Jam_72D_Or_PETG", sdf,
+                new Vec3(-16.5, -57.5, -0.3), new Vec3(33.5, 24.5, 26.5), step);
+        }
     }
 }
