@@ -3559,9 +3559,9 @@ namespace DjiNeo2OrbeaMounts
                 double body = Math.Max(SdfMesher.SmoothMin(dBase, dEars, 1.6), 0.0 - z);
 
                 double cut = 1e9;
-                // A) Snug M4 Hinge Bore (Ø4.3mm -> r=2.15mm) through both ears along X at (Y = +33.5, Z = 7.5), matching 06i!
+                // A) Standard M5 GoPro Hinge Bore (Ø5.2mm -> r=2.60mm) through both ears along X at (Y = +33.5, Z = 7.5), matching 06o!
                 double rGoPro = Math.Sqrt((y - 33.5) * (y - 33.5) + (z - 7.5) * (z - 7.5));
-                cut = Math.Min(cut, Math.Max(rGoPro - 2.15, ax - 7.0));
+                cut = Math.Min(cut, Math.Max(rGoPro - 2.60, ax - 7.0));
 
                 // B) 4x M4 Through-Bores (Ø4.3mm) + Underside Crisp 6.90mm Zero-Spin M4 Nyloc Pockets at (+-7.5, +-7.5):
                 //    Pockets on Z=0..4.5mm (4.5mm deep, 2.0mm solid flange at Z=4.5..6.5mm) — OPPOSITE side from where
