@@ -3622,10 +3622,11 @@ namespace DjiNeo2OrbeaMounts
                 double dPlate2D = SdfMesher.SmoothMin(Math.Min(dUpperY, Math.Min(dLowerY, dSpineFill)), dCenterHub, 5.0);
                 double dPlate = Math.Max(dPlate2D, Math.Max(0.0 - z, z - 6.2));
 
-                // 2) 2x Triangular Cutout-Matched J-Hooks (exact 3.25mm pinch throat above Z=6.2mm -> tongue z=9.45..13.00mm):
-                double dHookStem2D = Math.Max(Triangle2D(ax, y, 23.6, 43.8, 30.8, 45.6, 31.2, 51.4) - 1.8, dPlate2D);
+                // 2) 2x Slimmed, Tapered Triangular Cutout-Matched J-Hooks (slips cleanly into Leatt slots in stiff 95A TPU w/ zero trimming!):
+                //    Slimmed -1.3..1.9mm on upper-back & sides + generous 2.8mm top-back 45-deg lead-in bevel; exact 3.25mm pinch throat preserved!
+                double dHookStem2D = Math.Max(Triangle2D(ax, y, 24.4, 44.0, 30.2, 45.6, 30.4, 50.2) - 1.1, dPlate2D);
                 double dHookStemRaw = Math.Max(dHookStem2D, Math.Max(5.8 - z, z - 14.0));
-                double dHookStemTopBevel = (dHookStem2D + (z - 11.8)) * 0.70710678;
+                double dHookStemTopBevel = (dHookStem2D + (z - 11.2)) * 0.70710678;
                 double dHookStem = Math.Max(dHookStemRaw, dHookStemTopBevel);
 
                 const double cosA = 0.88294759; // cos(28 deg)
