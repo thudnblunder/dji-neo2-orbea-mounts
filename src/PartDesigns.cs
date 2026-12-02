@@ -3578,5 +3578,187 @@ namespace DjiNeo2OrbeaMounts
             return SdfMesher.ExtractMesh("06l_Leatt55_Cradle_TopEdge_2Prong_Carrier_72D_Or_PETG", sdf,
                 new Vec3(-16.0, -16.0, -0.3), new Vec3(16.0, 42.5, 16.5), step);
         }
+
+        // =========================================================================
+        // 06n: SHORTENED STIFFENED 95A/90A BASEPLATE W/ 5x CAPTIVE M4 NYLOC POCKETS (CLEARS LEATT LOGO!)
+        //   - Stops cleanly at Y = -50.5mm (100% ABOVE the raised white "LEATT" logo so all 4 barbs click in flush!).
+        //   - Uniform 6.2mm thickness traps 5x M4 Nyloc nuts flush in tight 6.85mm zero-spin hex pockets on the
+        //     Leatt-facing back (Z = 1.6..6.2mm, 1.6mm front wall) so you can unscrew 06m from the front without
+        //     ever removing the baseplate from the chest protector!
+        //   - 4x upper M4 Nyloc pockets @ (+-7.5, +8.0 +- 7.5) + 1x lower centerline anchor @ (0.0, -33.5)
+        //     right in the open center between Row-1 (+-7.1, -26.4) and Row-2 (+-14.5, -41.2) barbs!
+        //   - Barbs (+0.7mm Z-shift vs 06g) & J-hooks (+0.7mm Z-shift) preserve exact 5.5mm barb shafts & 3.25mm throat.
+        // =========================================================================
+        public static MeshData BuildLeatt55ShortCaptiveNylocBaseplate95A(double step = 0.27)
+        {
+            Func<double, double, double, double, double, double> barbedTriPlug62Sdf = (x, y, z, cx, cy) =>
+            {
+                // Identical 06e/06g cross-section (5.85mm W shaft / 7.19mm W hat), sitting on 6.2mm plate:
+                // Straight shaft z = 6.2..11.7mm (5.5mm), snap-barb z = 11.7..12.9mm, 45-deg nose z = 12.9..15.9mm
+                double scale = 1.0;
+                if (z >= 11.7 && z <= 12.9)
+                    scale = 1.0 + 0.27 * ((z - 11.7) / 1.2);
+                else if (z > 12.9)
+                    scale = Math.Max(0.28, 1.27 - 0.99 * ((z - 12.9) / 3.0));
+
+                double r0 = 1.43 * scale;
+                double hw = r0 * 1.7320508;
+                double hBot = -r0;
+                double hTop = 2.0 * r0;
+                double dTri2D = Triangle2D(x - cx, y - cy, -hw, hBot, +hw, hBot, 0.0, hTop);
+                double dTriRound = dTri2D - 0.45;
+                return Math.Max(dTriRound, Math.Max(5.8 - z, z - 15.9));
+            };
+
+            Func<double, double, double, double> sdf = (x, y, z) =>
+            {
+                double ax = Math.Abs(x);
+
+                // 1) Uniform 6.2mm-thick shortened stiffened X-truss + solid center spine (stops at Y = -50.5mm, above LEATT logo!):
+                double dUpperY = Capsule2D(ax, y, 10.5, 11.0, 28.5, 46.8, 9.6);
+                double dLowerY = Capsule2D(ax, y, 7.5, 0.0, 14.5, -41.5, 9.2);
+                double dSpineFill = SdfMesher.Box2D(x, y + 25.0, 14.5, 18.0, 3.0);
+                double dCenterHub = SdfMesher.Box2D(x, y - 8.0, 24.0, 16.5, 6.0);
+                double dPlate2D = SdfMesher.SmoothMin(Math.Min(dUpperY, Math.Min(dLowerY, dSpineFill)), dCenterHub, 5.0);
+                double dPlate = Math.Max(dPlate2D, Math.Max(0.0 - z, z - 6.2));
+
+                // 2) 2x Triangular Cutout-Matched J-Hooks (exact 3.25mm pinch throat above Z=6.2mm -> tongue z=9.45..13.00mm):
+                double dHookStem2D = Math.Max(Triangle2D(ax, y, 23.6, 43.8, 30.8, 45.6, 31.2, 51.4) - 1.8, dPlate2D);
+                double dHookStemRaw = Math.Max(dHookStem2D, Math.Max(5.8 - z, z - 14.0));
+                double dHookStemTopBevel = (dHookStem2D + (z - 11.8)) * 0.70710678;
+                double dHookStem = Math.Max(dHookStemRaw, dHookStemTopBevel);
+
+                const double cosA = 0.88294759; // cos(28 deg)
+                const double sinA = 0.46947156; // sin(28 deg)
+                double hdx = ax - 27.5;
+                double hdy = y - 45.8;
+                double hu = hdx * cosA - hdy * sinA;
+                double hv = hdx * sinA + hdy * cosA;
+
+                double dHookTongue2D = SdfMesher.Box2D(hu, hv + 4.8, 6.5, 4.8, 2.2);
+                double dHookTongueRaw = Math.Max(dHookTongue2D, Math.Max(9.45 - z, z - 13.00));
+                double dHookTongueBevel = (dHookTongue2D + (z - 12.1)) * 0.70710678;
+                double dHookTongue = Math.Max(dHookTongueRaw, dHookTongueBevel);
+
+                double dPlateWithRiser = SdfMesher.SmoothMin(dPlate, dHookStem, 1.2);
+                double dPlateAndHooks = SdfMesher.SmoothMin(dPlateWithRiser, dHookTongue, 0.5);
+
+                // Built-in 4.4 x 2.4mm zip-tie tunnel (z = 9.6..12.0mm):
+                double dZipSlot = Math.Max(
+                    SdfMesher.Box2D(hv - 2.2, z - 10.8, 2.2, 1.2, 0.55),
+                    Math.Abs(hu) - 10.0);
+                dPlateAndHooks = Math.Max(dPlateAndHooks, -dZipSlot);
+
+                // 3) 4x Barbed Triangular Plugs (Row 1 @ +-7.1, -26.4; Row 2 @ +-14.5, -41.2; 5.5mm shaft above Z=6.2):
+                double dT1 = barbedTriPlug62Sdf(ax, y, z, 7.1, -26.4);
+                double dT2 = barbedTriPlug62Sdf(ax, y, z, 14.5, -41.2);
+                double dTris = Math.Min(dT1, dT2);
+
+                double body = SdfMesher.SmoothMin(dPlateAndHooks, dTris, 0.7);
+
+                // 4a) 4x Upper Captive M4 Nyloc Pockets (+-7.5, +8.0 +- 7.5): 6.85mm tight hex (Z=1.6..6.2mm, 4.6mm deep!)
+                double dxU = ax - 7.5;
+                double dyU = Math.Abs(y - 8.0) - 7.5;
+                double rU = Math.Sqrt(dxU * dxU + dyU * dyU);
+                double dUpperCut = Math.Min(rU - 2.15, Math.Max(SdfMesher.Hexagon2D(dxU, dyU, 6.85), 1.6 - z));
+
+                // 4b) 1x Lower Centerline Captive M4 Nyloc Pocket (0.0, -33.5): 6.85mm tight hex (Z=1.6..6.2mm, 4.6mm deep!)
+                double dyC = y + 33.5;
+                double rC = Math.Sqrt(x * x + dyC * dyC);
+                double dCenterCut = Math.Min(rC - 2.15, Math.Max(SdfMesher.Hexagon2D(x, dyC, 6.85), 1.6 - z));
+
+                return Math.Max(body, -Math.Min(dUpperCut, dCenterCut));
+            };
+
+            return SdfMesher.ExtractMesh("06n_Leatt55_Short_CaptiveNyloc_Baseplate_95A_06Nozzle", sdf,
+                new Vec3(-43.0, -52.0, -0.3), new Vec3(43.0, 58.5, 19.0), step);
+        }
+
+        // =========================================================================
+        // 06m: ONE-PIECE RIGID DUAL-GOPRO BRIDGE CARRIER (ACTION 5 PRO + NEO 2 CRADLE, 72D OR PETG!)
+        //   - Bolts straight onto 06n from the FRONT using 5x M4 screws + washers (round Ø9.8mm counterbores,
+        //     2.5mm clamping flange — unscrew and swap anytime without removing 06n from your Leatt chestplate!).
+        //   - Upper Mount: +19.0mm lens-centered Action 5 Pro 3-prong ears (X=12.8, 19.0, 25.2; Y=+8.0) w/ M4 jam pocket.
+        //   - Lower Mount: Centered Neo 2 Cradle 3-prong ears (X=-6.2, 0.0, +6.2; Y=-47.5) w/ M4 jam pocket.
+        //   - Continuous 6.0mm rigid bridge spine eliminates both Action 5 Pro roll flex & Neo 2 pitch flex!
+        //   - ZERO supports, ZERO pauses!
+        // =========================================================================
+        public static MeshData BuildLeatt55DualGoProBridgeCarrier(double step = 0.24)
+        {
+            Func<double, double, double, double> sdf = (x, y, z) =>
+            {
+                double ax = Math.Abs(x);
+
+                // 1) Stiff 6.0mm-thick L-shaped Dual-GoPro Bridge Plate:
+                //    Upper deck: X in [-15.0..+32.0], Y in [-7.0..+23.0] (47 x 30mm, matches 06j!)
+                //    Spine + lower deck: X in [-15.0..+15.0], Y in [-56.0..+23.0] (30mm wide rigid spine down to Y=-56!)
+                double dUpperPlate = SdfMesher.StealthBlock3D(x - 8.5, y - 8.0, z - 3.0, 23.5, 15.0, 3.0, 4.0, 0.8);
+                double dSpinePlate = SdfMesher.StealthBlock3D(x, y + 16.5, z - 3.0, 15.0, 39.5, 3.0, 4.0, 0.8);
+                double dBase = SdfMesher.SmoothMin(dUpperPlate, dSpinePlate, 2.5);
+
+                // 2a) Upper Offset (+19.0mm) Action 5 Pro 3-Prong Ears @ Y = +8.0, Z = 17.5 + M4 Hex Jam Boss:
+                double dyU = Math.Abs(y - 8.0);
+                double dUpperEars = 1e9;
+                double[] upperEarXs = new double[] { 12.8, 19.0, 25.2 };
+                for (int i = 0; i < upperEarXs.Length; i++)
+                {
+                    double ex = Math.Abs(x - upperEarXs[i]) - 1.50;
+                    double rPivot = Math.Sqrt(dyU * dyU + (z - 17.5) * (z - 17.5)) - 7.5;
+                    double dStem = Math.Max(dyU - 7.5, Math.Max(5.0 - z, z - 17.5));
+                    double dEar = Math.Max(ex, Math.Min(rPivot, dStem));
+                    if (dEar < dUpperEars) dUpperEars = dEar;
+                }
+                double rUBoss = Math.Sqrt(dyU * dyU + (z - 17.5) * (z - 17.5)) - 7.5;
+                double dUBossStem = Math.Max(dyU - 7.5, Math.Max(5.0 - z, z - 17.5));
+                double dUpperNutBoss = Math.Max(Math.Max(25.5 - x, x - 30.1), Math.Min(rUBoss, dUBossStem));
+                double dUpperMount = Math.Min(dUpperEars, dUpperNutBoss);
+
+                // 2b) Lower Centered (X = 0.0) Neo 2 Cradle 3-Prong Ears @ Y = -47.5, Z = 17.5 + M4 Hex Jam Boss:
+                double dyL = Math.Abs(y + 47.5);
+                double dLowerEars = 1e9;
+                double[] lowerEarXs = new double[] { -6.2, 0.0, 6.2 };
+                for (int i = 0; i < lowerEarXs.Length; i++)
+                {
+                    double ex = Math.Abs(x - lowerEarXs[i]) - 1.50;
+                    double rPivot = Math.Sqrt(dyL * dyL + (z - 17.5) * (z - 17.5)) - 7.5;
+                    double dStem = Math.Max(dyL - 7.5, Math.Max(5.0 - z, z - 17.5));
+                    double dEar = Math.Max(ex, Math.Min(rPivot, dStem));
+                    if (dEar < dLowerEars) dLowerEars = dEar;
+                }
+                double rLBoss = Math.Sqrt(dyL * dyL + (z - 17.5) * (z - 17.5)) - 7.5;
+                double dLBossStem = Math.Max(dyL - 7.5, Math.Max(5.0 - z, z - 17.5));
+                double dLowerNutBoss = Math.Max(Math.Max(6.5 - x, x - 11.1), Math.Min(rLBoss, dLBossStem));
+                double dLowerMount = Math.Min(dLowerEars, dLowerNutBoss);
+
+                double body = Math.Max(SdfMesher.SmoothMin(dBase, Math.Min(dUpperMount, dLowerMount), 0.8), 0.0 - z);
+
+                double cut = 1e9;
+                // A1) Upper M4 Hinge Bore (Ø4.3mm) + Open Pull-In 6.85mm M4 Hex Jam Pocket (X = 26.7..31.5):
+                double rGoProU = Math.Sqrt(dyU * dyU + (z - 17.5) * (z - 17.5));
+                cut = Math.Min(cut, Math.Max(rGoProU - 2.15, Math.Max(10.0 - x, x - 32.0)));
+                cut = Math.Min(cut, Math.Max(SdfMesher.Hexagon2D(dyU, z - 17.5, 6.85), 26.70 - x));
+
+                // A2) Lower M4 Hinge Bore (Ø4.3mm) + Open Pull-In 6.85mm M4 Hex Jam Pocket (X = 7.7..12.5):
+                double rGoProL = Math.Sqrt(dyL * dyL + (z - 17.5) * (z - 17.5));
+                cut = Math.Min(cut, Math.Max(rGoProL - 2.15, Math.Max(-10.0 - x, x - 13.0)));
+                cut = Math.Min(cut, Math.Max(SdfMesher.Hexagon2D(dyL, z - 17.5, 6.85), 7.70 - x));
+
+                // B1) 4x Upper M4 Round Screw Bores (Ø4.3mm) + Round Washer/Head Counterbores (Ø9.8mm, Z = 2.5..6.5mm):
+                double dxM = ax - 7.5;
+                double dyM = Math.Abs(y - 8.0) - 7.5;
+                double rM = Math.Sqrt(dxM * dxM + dyM * dyM);
+                cut = Math.Min(cut, Math.Min(rM - 2.15, Math.Max(rM - 4.90, 2.5 - z)));
+
+                // B2) 1x Lower Centerline M4 Round Screw Bore (Ø4.3mm) + Round Washer/Head Counterbore (Ø9.8mm) @ (0.0, -33.5):
+                double dyC = y + 33.5;
+                double rC = Math.Sqrt(x * x + dyC * dyC);
+                cut = Math.Min(cut, Math.Min(rC - 2.15, Math.Max(rC - 4.90, 2.5 - z)));
+
+                return Math.Max(body, -cut);
+            };
+
+            return SdfMesher.ExtractMesh("06m_Leatt55_DualGoPro_Bridge_Carrier_M4Jam_72D_Or_PETG", sdf,
+                new Vec3(-16.5, -57.5, -0.3), new Vec3(33.5, 24.5, 26.0), step);
+        }
     }
 }
