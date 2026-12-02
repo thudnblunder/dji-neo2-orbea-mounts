@@ -3622,13 +3622,8 @@ namespace DjiNeo2OrbeaMounts
                 double dPlate2D = SdfMesher.SmoothMin(Math.Min(dUpperY, Math.Min(dLowerY, dSpineFill)), dCenterHub, 5.0);
                 double dPlate = Math.Max(dPlate2D, Math.Max(0.0 - z, z - 6.2));
 
-                // 2) 2x Slimmed, Tapered Triangular Cutout-Matched J-Hooks (slips cleanly into Leatt slots in stiff 95A TPU w/ zero trimming!):
-                //    Slimmed -1.3..1.9mm on upper-back & sides + generous 2.8mm top-back 45-deg lead-in bevel; exact 3.25mm pinch throat preserved!
-                double dHookStem2D = Math.Max(Triangle2D(ax, y, 24.4, 44.0, 30.2, 45.6, 30.4, 50.2) - 1.1, dPlate2D);
-                double dHookStemRaw = Math.Max(dHookStem2D, Math.Max(5.8 - z, z - 14.0));
-                double dHookStemTopBevel = (dHookStem2D + (z - 11.2)) * 0.70710678;
-                double dHookStem = Math.Max(dHookStemRaw, dHookStemTopBevel);
-
+                // 2) 2x Slimmed, Sloped Pointed-Wedge J-Hooks (exact match to hand-trimmed 95A profile — zero knife trimming!):
+                //    Narrowed pointed-wedge riser sloping downward from z=13.0mm at the paddle down to z=8.8mm at the tip!
                 const double cosA = 0.88294759; // cos(28 deg)
                 const double sinA = 0.46947156; // sin(28 deg)
                 double hdx = ax - 27.5;
@@ -3636,17 +3631,21 @@ namespace DjiNeo2OrbeaMounts
                 double hu = hdx * cosA - hdy * sinA;
                 double hv = hdx * sinA + hdy * cosA;
 
+                double dHookStem2D = Math.Max(Triangle2D(ax, y, 25.0, 44.2, 29.8, 45.6, 29.8, 50.8) - 0.8, dPlate2D);
+                double zStemSlope = 13.0 - 0.72 * Math.Max(0.0, hv); // smooth downward lead-in wedge toward the arm tip!
+                double dHookStem = Math.Max(dHookStem2D, Math.Max(5.8 - z, z - zStemSlope));
+
                 double dHookTongue2D = SdfMesher.Box2D(hu, hv + 4.8, 6.5, 4.8, 2.2);
                 double dHookTongueRaw = Math.Max(dHookTongue2D, Math.Max(9.45 - z, z - 13.00));
                 double dHookTongueBevel = (dHookTongue2D + (z - 12.1)) * 0.70710678;
                 double dHookTongue = Math.Max(dHookTongueRaw, dHookTongueBevel);
 
-                double dPlateWithRiser = SdfMesher.SmoothMin(dPlate, dHookStem, 1.2);
+                double dPlateWithRiser = SdfMesher.SmoothMin(dPlate, dHookStem, 1.0);
                 double dPlateAndHooks = SdfMesher.SmoothMin(dPlateWithRiser, dHookTongue, 0.5);
 
-                // Built-in 4.4 x 2.4mm zip-tie tunnel (z = 9.6..12.0mm):
+                // Built-in 3.8 x 2.2mm zip-tie retention tunnel tucked cleanly under the sloped wedge (hv in [-0.2..+3.6], z in [8.2..10.4]):
                 double dZipSlot = Math.Max(
-                    SdfMesher.Box2D(hv - 2.2, z - 10.8, 2.2, 1.2, 0.55),
+                    SdfMesher.Box2D(hv - 1.7, z - 9.3, 1.9, 1.1, 0.50),
                     Math.Abs(hu) - 10.0);
                 dPlateAndHooks = Math.Max(dPlateAndHooks, -dZipSlot);
 
